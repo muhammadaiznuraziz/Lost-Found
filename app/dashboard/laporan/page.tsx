@@ -4,9 +4,14 @@ import { PackageOpen, Plus } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { Pagination } from "@/components/reports/pagination";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { requireUser } from "@/lib/auth";
-import { getUserReports } from "@/lib/data/reports";
+import {
+  getUserReportCounts,
+  getUserReports,
+  USER_REPORT_PAGE_SIZE,
+} from "@/lib/data/reports";
 import { formatDate } from "@/lib/utils";
 import { REPORT_STATUS } from "@/lib/constants";
 
@@ -26,21 +31,31 @@ const TABS = [
 export default async function MyReportsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ status?: string; page?: string }>;
 }) {
   const session = await requireUser("/dashboard/laporan");
   const params = await searchParams;
-  const status = params.status ?? "";
+  const status = TABS.some((tab) => tab.value && tab.value === params.status)
+    ? params.status
+    : "";
+  const page = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
 
-  const reports = await getUserReports(session.authUser.id);
-  const filtered = status
-    ? reports.filter((report) => report.report_status === status)
-    : reports;
+  const [reports, counts] = await Promise.all([
+    getUserReports(session.authUser.id, {
+      status: status || undefined,
+      page,
+      pageSize: USER_REPORT_PAGE_SIZE,
+    }),
+    getUserReportCounts(session.authUser.id),
+  ]);
 
-  const counts = reports.reduce<Record<string, number>>((acc, report) => {
-    acc[report.report_status] = (acc[report.report_status] ?? 0) + 1;
-    return acc;
-  }, {});
+  const filteredTotal = status
+    ? (counts.byStatus[status] ?? 0)
+    : counts.total;
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredTotal / USER_REPORT_PAGE_SIZE),
+  );
 
   return (
     <div className="space-y-5">
@@ -59,7 +74,9 @@ export default async function MyReportsPage({
       <div className="flex gap-1 overflow-x-auto rounded-[var(--radius-control)] border border-line bg-surface p-1">
         {TABS.map((tab) => {
           const active = status === tab.value;
-          const count = tab.value ? (counts[tab.value] ?? 0) : reports.length;
+          const count = tab.value
+            ? (counts.byStatus[tab.value] ?? 0)
+            : counts.total;
 
           return (
             <Link
@@ -82,10 +99,10 @@ export default async function MyReportsPage({
         })}
       </div>
 
-      {filtered.length > 0 ? (
+      {reports.length > 0 ? (
         <div className="overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface shadow-[var(--shadow-card)]">
           <ul className="divide-y divide-line">
-            {filtered.map((report) => {
+            {reports.map((report) => {
               const displayStatus =
                 report.item_report_status?.[0]?.display_status;
 
@@ -141,6 +158,13 @@ export default async function MyReportsPage({
           }
         />
       )}
+
+      <Pagination
+        page={page}
+        totalPages={totalPages}
+        basePath="/dashboard/laporan"
+        params={{ status: status || undefined }}
+      />
     </div>
   );
 }

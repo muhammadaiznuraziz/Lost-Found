@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import Image from "next/image";
+import { useActionState, useState } from "react";
 import { Save } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { updateReport } from "@/app/actions/dashboard";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -13,6 +15,8 @@ import {
   Select,
   Textarea,
 } from "@/components/ui/field";
+import { OTHER_LOCATION_VALUE } from "@/lib/constants";
+import { SPRING_SOFT } from "@/lib/motion";
 import { publicPhotoUrl } from "@/lib/supabase/storage";
 import type {
   CampusLocation,
@@ -33,6 +37,13 @@ export function EditReportForm({
   contact: { contact_preference: ContactPreference; contact_value: string } | null;
 }) {
   const [state, action, pending] = useActionState(updateReport, undefined);
+  const [locationValue, setLocationValue] = useState(
+    () =>
+      state?.values?.location_id ??
+      (report.location_other
+        ? OTHER_LOCATION_VALUE
+        : String(report.location_id ?? "")),
+  );
   const isFound = report.report_type === "FOUND";
   const today = new Date().toISOString().slice(0, 10);
 
@@ -107,26 +118,67 @@ export function EditReportForm({
           />
         </Field>
 
-        <Field
-          label={isFound ? "Lokasi ditemukan" : "Lokasi terakhir terlihat"}
-          htmlFor="location_id"
-          required
-          error={state?.errors?.location_id?.[0]}
-        >
-          <Select
-            id="location_id"
-            name="location_id"
-            defaultValue={state?.values?.location_id ?? String(report.location_id)}
+        <div className="flex flex-col gap-4">
+          <Field
+            label={isFound ? "Lokasi ditemukan" : "Lokasi terakhir terlihat"}
+            htmlFor="location_id"
             required
+            error={state?.errors?.location_id?.[0]}
           >
-            {locations.map((location) => (
-              <option key={location.id} value={location.id}>
-                {location.name}
-                {location.building ? ` — ${location.building}` : ""}
+            <Select
+              id="location_id"
+              name="location_id"
+              value={locationValue}
+              onChange={(event) => setLocationValue(event.target.value)}
+              required
+            >
+              <option value="">Pilih lokasi</option>
+              {locations.map((location) => (
+                <option key={location.id} value={location.id}>
+                  {location.name}
+                  {location.building ? ` — ${location.building}` : ""}
+                </option>
+              ))}
+              <option value={OTHER_LOCATION_VALUE}>
+                Lainnya (tulis lokasi manual)
               </option>
-            ))}
-          </Select>
-        </Field>
+            </Select>
+          </Field>
+
+          <AnimatePresence initial={false}>
+            {locationValue === OTHER_LOCATION_VALUE ? (
+              <motion.div
+                key="location-other"
+                initial={{ opacity: 0, height: 0, y: -8 }}
+                animate={{ opacity: 1, height: "auto", y: 0 }}
+                exit={{ opacity: 0, height: 0, y: -8 }}
+                transition={SPRING_SOFT}
+                className="-mx-1 overflow-hidden px-1"
+              >
+                <Field
+                  label="Sebutkan lokasi lainnya"
+                  htmlFor="location_other"
+                  required
+                  error={state?.errors?.location_other?.[0]}
+                >
+                  <Input
+                    id="location_other"
+                    name="location_other"
+                    placeholder="Contoh: Kantin Fakultas Teknik"
+                    defaultValue={
+                      state?.values?.location_other ??
+                      report.location_other ??
+                      ""
+                    }
+                    required
+                    minLength={3}
+                    maxLength={120}
+                  />
+                </Field>
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
+        </div>
 
         {isFound ? (
           <Field
@@ -187,10 +239,12 @@ export function EditReportForm({
                 key={photo.id}
                 className="group relative overflow-hidden rounded-2xl border border-line"
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <Image
                   src={publicPhotoUrl(photo.storage_path) ?? ""}
                   alt={photo.alt_text ?? report.item_name}
+                  width={320}
+                  height={320}
+                  sizes="(min-width: 640px) 33vw, 50vw"
                   className="aspect-square w-full object-cover"
                 />
                 <span className="absolute inset-x-0 bottom-0 flex items-center gap-2 bg-ink/70 px-2 py-1.5 text-xs text-white">

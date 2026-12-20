@@ -24,6 +24,7 @@ export type ContactPreference = "EMAIL" | "WHATSAPP" | "NONE";
 export type ItemDisplayStatus =
   | "Menunggu_Verifikasi"
   | "Perlu_Perbaikan"
+  | "Aktif"
   | "Tersedia"
   | "Ada_Klaim"
   | "Siap_Diserahkan"
@@ -51,6 +52,9 @@ export interface Category {
   created_at: string;
 }
 
+/** Nomor kampus UMC: 1 (Tuparev), 2 (Watubelah), 3 (Pengembangan). */
+export type CampusNumber = 1 | 2 | 3;
+
 export interface CampusLocation {
   id: number;
   name: string;
@@ -60,6 +64,13 @@ export interface CampusLocation {
   longitude: number | null;
   is_active: boolean;
   created_at: string;
+  // Kolom berikut berasal dari migrasi 0015. Dibuat opsional agar aplikasi
+  // tetap aman di database yang belum menjalankan migrasi tersebut.
+  campus?: CampusNumber | null;
+  /** Koordinat pin pada denah SVG kampus (viewBox 1536 x 990). */
+  pin_x?: number | null;
+  pin_y?: number | null;
+  updated_at?: string | null;
 }
 
 export interface ItemReport {
@@ -71,7 +82,8 @@ export interface ItemReport {
   category_id: number;
   description_public: string;
   date_occurred: string;
-  location_id: number;
+  location_id: number | null;
+  location_other?: string | null;
   dropoff_location_id: number | null;
   contact_preference: ContactPreference | null;
   contact_value: string | null;

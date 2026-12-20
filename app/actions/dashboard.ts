@@ -5,7 +5,12 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { requireUser } from "@/lib/auth";
-import { ACCEPTED_IMAGE_TYPES, MAX_PHOTO_SIZE } from "@/lib/constants";
+import { revalidatePublicData } from "@/lib/revalidate";
+import {
+  ACCEPTED_IMAGE_TYPES,
+  MAX_PHOTO_SIZE,
+  OTHER_LOCATION_VALUE,
+} from "@/lib/constants";
 import {
   reportSchema,
   type ReportFormState,
@@ -48,6 +53,7 @@ export async function cancelReportAction(formData: FormData) {
     );
   }
 
+  revalidatePublicData();
   redirect(`/dashboard/laporan/${reportId}?dibatalkan=1`);
 }
 
@@ -76,6 +82,7 @@ export async function cancelClaimAction(formData: FormData) {
     );
   }
 
+  revalidatePublicData();
   redirect(`/dashboard/klaim/${claimId}?dibatalkan=1`);
 }
 
@@ -119,6 +126,7 @@ export async function updateReport(
     category_id: String(formData.get("category_id") ?? ""),
     date_occurred: String(formData.get("date_occurred") ?? ""),
     location_id: String(formData.get("location_id") ?? ""),
+    location_other: String(formData.get("location_other") ?? ""),
     dropoff_location_id: String(formData.get("dropoff_location_id") ?? ""),
     description_public: String(formData.get("description_public") ?? ""),
     contact_preference: String(formData.get("contact_preference") ?? "EMAIL"),
@@ -189,6 +197,14 @@ export async function updateReport(
     parsed.data.report_type === "FOUND" && parsed.data.dropoff_location_id
       ? Number(parsed.data.dropoff_location_id)
       : null;
+  const usesOtherLocation =
+    parsed.data.location_id === OTHER_LOCATION_VALUE;
+  const locationId = usesOtherLocation
+    ? null
+    : Number(parsed.data.location_id);
+  const locationOther = usesOtherLocation
+    ? (parsed.data.location_other?.trim() ?? null)
+    : null;
 
   const { error: updateError } = await supabase
     .from("item_reports")
@@ -196,7 +212,8 @@ export async function updateReport(
       item_name: parsed.data.item_name,
       category_id: parsed.data.category_id,
       date_occurred: parsed.data.date_occurred,
-      location_id: parsed.data.location_id,
+      location_id: locationId,
+      location_other: locationOther,
       dropoff_location_id: dropoff,
       description_public: parsed.data.description_public,
       contact_preference: parsed.data.contact_preference,
@@ -281,6 +298,7 @@ export async function updateReport(
     }
   }
 
+  revalidatePublicData();
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/laporan");
   revalidatePath(`/dashboard/laporan/${reportId}`);

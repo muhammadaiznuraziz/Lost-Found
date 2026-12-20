@@ -4,6 +4,7 @@ import Link from "next/link";
 import { startTransition, useEffect, useRef, useState } from "react";
 import { useActionState } from "react";
 import { ArrowLeft, Send, ShieldCheck } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { createReport } from "@/app/actions/reports";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -14,6 +15,8 @@ import {
   Select,
   Textarea,
 } from "@/components/ui/field";
+import { OTHER_LOCATION_VALUE } from "@/lib/constants";
+import { SPRING_SOFT } from "@/lib/motion";
 import type {
   CampusLocation,
   Category,
@@ -37,14 +40,26 @@ export function ReportForm({
   locations,
   defaultEmail,
   referenceReport,
+  locationValue: controlledLocationValue,
+  onLocationValueChange,
 }: {
   type: ReportType;
   categories: Category[];
   locations: CampusLocation[];
   defaultEmail: string;
   referenceReport?: ReportWithRelations | null;
+  /** Nilai dropdown lokasi kejadian (dikontrol dari luar, mis. lewat peta). */
+  locationValue?: string;
+  onLocationValueChange?: (value: string) => void;
 }) {
   const [state, action, pending] = useActionState(createReport, undefined);
+  const [localLocationValue, setLocalLocationValue] = useState(
+    () => controlledLocationValue ?? state?.values?.location_id ?? "",
+  );
+  const locationValue =
+    controlledLocationValue !== undefined
+      ? controlledLocationValue
+      : localLocationValue;
   const [step, setStep] = useState<"edit" | "confirm">("edit");
   const formDataRef = useRef<FormData | null>(null);
   const [summary, setSummary] = useState<{
@@ -80,15 +95,21 @@ export function ReportForm({
 
     const categoryId = String(formData.get("category_id") ?? "");
     const locationId = String(formData.get("location_id") ?? "");
+    const locationOther = String(formData.get("location_other") ?? "").trim();
     const dropoffId = String(formData.get("dropoff_location_id") ?? "");
     const preference = String(formData.get("contact_preference") ?? "");
+    const usesOtherLocation = locationId === OTHER_LOCATION_VALUE;
 
     setSummary({
       item_name: String(formData.get("item_name") ?? ""),
       category:
         categories.find((c) => String(c.id) === categoryId)?.name ?? "-",
       date: formatDateLabel(String(formData.get("date_occurred") ?? "")),
-      location: locations.find((l) => String(l.id) === locationId)?.name ?? "-",
+      location: usesOtherLocation
+        ? locationOther
+          ? `Lainnya — ${locationOther}`
+          : "Lainnya"
+        : (locations.find((l) => String(l.id) === locationId)?.name ?? "-"),
       dropoff: locations.find((l) => String(l.id) === dropoffId)?.name ?? "-",
       description: String(formData.get("description_public") ?? ""),
       contact_preference:
@@ -108,16 +129,24 @@ export function ReportForm({
     setStep("confirm");
   }
 
-  if (step === "confirm" && summary) {
-    return (
-      <div className="space-y-6">
-        <Alert tone="info" title="U12 — Tinjau sebelum kirim">
-          Periksa ringkasan laporan di bawah. Data yang sudah dikirim akan
-          diverifikasi admin sebelum dipublikasikan.
-        </Alert>
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      {step === "confirm" && summary ? (
+        <motion.div
+          key="confirm"
+          initial={{ opacity: 0, y: 16, scale: 0.99 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -12, scale: 0.99 }}
+          transition={SPRING_SOFT}
+          className="space-y-6"
+        >
+          <Alert tone="info" title="U12 — Tinjau sebelum kirim">
+            Periksa ringkasan laporan di bawah. Data yang sudah dikirim akan
+            diverifikasi admin sebelum dipublikasikan.
+          </Alert>
 
         <div className="rounded-[var(--radius-card)] border border-line bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
-          <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-accent">
+          <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-accent-strong">
             Ringkasan laporan {isFound ? "barang temuan" : "barang hilang"}
           </h2>
 
@@ -223,18 +252,20 @@ export function ReportForm({
           Dengan mengirim laporan, kamu menyatakan informasi yang diberikan
           benar dan tidak memuat data sensitif yang tidak perlu.
         </FieldHint>
-      </div>
-    );
-  }
-
-  return (
-    <form
-      action={action}
-      noValidate
-      className="space-y-6"
-      onSubmit={handleSubmit}
-    >
-      <input type="hidden" name="report_type" value={type} />
+        </motion.div>
+      ) : (
+        <motion.form
+          key="edit"
+          action={action}
+          noValidate
+          className="space-y-6"
+          onSubmit={handleSubmit}
+          initial={{ opacity: 0, y: 14, scale: 0.992 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -10, scale: 0.992 }}
+          transition={SPRING_SOFT}
+        >
+          <input type="hidden" name="report_type" value={type} />
       {referenceReport?.id ? (
         <input
           type="hidden"
@@ -308,27 +339,74 @@ export function ReportForm({
           />
         </Field>
 
-        <Field
-          label={isFound ? "Lokasi ditemukan" : "Lokasi terakhir terlihat"}
-          htmlFor="location_id"
-          required
-          error={state?.errors?.location_id?.[0]}
-        >
-          <Select
-            id="location_id"
-            name="location_id"
-            defaultValue={state?.values?.location_id ?? ""}
+        <div className="flex flex-col gap-4">
+          <Field
+            label={isFound ? "Lokasi ditemukan" : "Lokasi terakhir terlihat"}
+            htmlFor="location_id"
             required
+            error={state?.errors?.location_id?.[0]}
           >
-            <option value="">Pilih lokasi</option>
-            {locations.map((location) => (
-              <option key={location.id} value={location.id}>
-                {location.name}
-                {location.building ? ` — ${location.building}` : ""}
+            <Select
+              id="location_id"
+              name="location_id"
+              value={locationValue}
+              onChange={(event) => {
+                const nextValue = event.target.value;
+                onLocationValueChange?.(nextValue);
+                if (controlledLocationValue === undefined) {
+                  setLocalLocationValue(nextValue);
+                }
+              }}
+              required
+            >
+              <option value="">Pilih lokasi</option>
+              {locations.map((location) => (
+                <option key={location.id} value={location.id}>
+                  {location.name}
+                  {location.building ? ` — ${location.building}` : ""}
+                </option>
+              ))}
+              <option value={OTHER_LOCATION_VALUE}>
+                Lainnya (tulis lokasi manual)
               </option>
-            ))}
-          </Select>
-        </Field>
+            </Select>
+          </Field>
+
+          <AnimatePresence initial={false}>
+            {locationValue === OTHER_LOCATION_VALUE ? (
+              <motion.div
+                key="location-other"
+                initial={{ opacity: 0, height: 0, y: -8 }}
+                animate={{ opacity: 1, height: "auto", y: 0 }}
+                exit={{ opacity: 0, height: 0, y: -8 }}
+                transition={SPRING_SOFT}
+                className="-mx-1 overflow-hidden px-1"
+              >
+                <Field
+                  label="Sebutkan lokasi lainnya"
+                  htmlFor="location_other"
+                  required
+                  error={state?.errors?.location_other?.[0]}
+                >
+                  <Input
+                    id="location_other"
+                    name="location_other"
+                    placeholder="Contoh: Kantin Fakultas Teknik"
+                    defaultValue={
+                      state?.values?.location_other ??
+                      referenceReport?.location_other ??
+                      ""
+                    }
+                    required
+                    minLength={3}
+                    maxLength={120}
+                    autoFocus
+                  />
+                </Field>
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
+        </div>
 
         {isFound ? (
           <Field
@@ -460,6 +538,8 @@ export function ReportForm({
           {!pending ? <Send className="h-4 w-4" aria-hidden /> : null}
         </Button>
       </div>
-    </form>
+        </motion.form>
+      )}
+    </AnimatePresence>
   );
 }

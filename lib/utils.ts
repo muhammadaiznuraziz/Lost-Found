@@ -64,3 +64,17 @@ export function safeRedirectPath(value: string | null | undefined) {
   if (!value.startsWith("/") || value.startsWith("//")) return "/dashboard";
   return value;
 }
+
+/**
+ * Label lokasi laporan: utamakan teks lokasi manual ("Lainnya") bila diisi,
+ * lalu nama lokasi kampus, lalu fallback.
+ */
+export function reportLocationName(
+  location: { name: string } | null | undefined,
+  other: string | null | undefined,
+  fallback = "Lokasi tidak diketahui",
+) {
+  const custom = other?.trim();
+  if (custom) return custom;
+  return location?.name ?? fallback;
+}

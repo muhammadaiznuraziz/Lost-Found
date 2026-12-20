@@ -49,7 +49,11 @@ export function Select({
 }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
     <select
-      className={cn(control, "appearance-none pr-9", className)}
+      className={cn(
+        control,
+        "select-chevron appearance-none pr-9",
+        className,
+      )}
       {...props}
     >
       {children}

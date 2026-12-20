@@ -1,8 +1,25 @@
-export const APP_NAME = "Lost&Found";
-export const CAMPUS_NAME = "yuemsi";
+export const APP_NAME = "UMCheck";
+export const CAMPUS_NAME = "UM Cirebon";
 export const APP_TAGLINE = "Every item deserves a way home.";
 
+export const UMC_CAMPUS_COORDINATES = {
+  KAMPUS_1: { lat: -6.7144, lng: 108.5445 },
+  KAMPUS_2: { lat: -6.7533, lng: 108.5135 },
+  KAMPUS_3: { lat: -6.78, lng: 108.5 },
+} as const;
+
+/** Ukuran viewBox denah SVG kampus (public/kampus/kampus2.svg). */
+export const CAMPUS_MAP_SIZE = { width: 1536, height: 990 } as const;
+
+/** Path denah SVG per nomor kampus. Saat ini hanya Kampus 2 yang tersedia. */
+export const CAMPUS_MAP_SOURCES: Partial<Record<number, string>> = {
+  2: "/kampus/kampus2.svg",
+};
+
 export type Tone = "brand" | "accent" | "danger" | "info" | "neutral";
+
+/** Nilai sentinel opsi "Lainnya" pada dropdown lokasi kejadian. */
+export const OTHER_LOCATION_VALUE = "OTHER";
 
 export const REPORT_STATUS: Record<string, { label: string; tone: Tone }> = {
   PENDING: { label: "Menunggu Verifikasi", tone: "accent" },
@@ -79,6 +96,7 @@ export const ADMIN_NAV = [
     label: "Pengembalian Barang",
     icon: "handover",
   },
+  { href: "/admin/lokasi", label: "Lokasi & Pin", icon: "pin" },
   { href: "/admin/pengguna", label: "Pengguna", icon: "users" },
   { href: "/admin/mencurigakan", label: "Laporan Mencurigakan", icon: "flag" },
   { href: "/admin/audit", label: "Audit Trail", icon: "history" },

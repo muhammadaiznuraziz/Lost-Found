@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/field";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { Pagination } from "@/components/reports/pagination";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { getAdminHandovers } from "@/lib/data/admin";
 import { cn, formatDateTime } from "@/lib/utils";
@@ -21,16 +22,23 @@ const statuses = [
   { value: "CANCELLED", label: "Dibatalkan" },
 ] as const;
 
+const PAGE_SIZE = 20;
+
 export default async function AdminHandoversPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string; message?: string; error?: string }>;
+  searchParams: Promise<{ status?: string; page?: string; message?: string; error?: string }>;
 }) {
   const query = await searchParams;
   const status = statuses.some((item) => item.value === query.status)
     ? query.status
     : undefined;
-  const handovers = await getAdminHandovers({ status });
+  const page = Math.max(1, Number.parseInt(query.page ?? "1", 10) || 1);
+  const { items: handovers, totalPages } = await getAdminHandovers({
+    status,
+    page,
+    pageSize: PAGE_SIZE,
+  });
 
   return (
     <div className="space-y-5">
@@ -146,6 +154,13 @@ export default async function AdminHandoversPage({
           description="Jadwalkan penyerahan dari halaman detail klaim yang sudah disetujui."
         />
       )}
+
+      <Pagination
+        page={page}
+        totalPages={totalPages}
+        basePath="/admin/pengembalian"
+        params={{ status }}
+      />
     </div>
   );
 }

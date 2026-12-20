@@ -5,10 +5,12 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { requireUser } from "@/lib/auth";
+import { revalidatePublicData } from "@/lib/revalidate";
 import {
   ACCEPTED_IMAGE_TYPES,
   MAX_EVIDENCE_SIZE,
   MAX_PHOTO_SIZE,
+  OTHER_LOCATION_VALUE,
 } from "@/lib/constants";
 import { CLAIM_EVIDENCE_BUCKET } from "@/lib/supabase/storage";
 import {
@@ -65,6 +67,7 @@ export async function createReport(
     category_id: String(formData.get("category_id") ?? ""),
     date_occurred: String(formData.get("date_occurred") ?? ""),
     location_id: String(formData.get("location_id") ?? ""),
+    location_other: String(formData.get("location_other") ?? ""),
     dropoff_location_id: String(formData.get("dropoff_location_id") ?? ""),
     description_public: String(formData.get("description_public") ?? ""),
     contact_preference: String(formData.get("contact_preference") ?? "EMAIL"),
@@ -96,6 +99,14 @@ export async function createReport(
     parsed.data.report_type === "FOUND" && parsed.data.dropoff_location_id
       ? Number(parsed.data.dropoff_location_id)
       : null;
+  const usesOtherLocation =
+    parsed.data.location_id === OTHER_LOCATION_VALUE;
+  const locationId = usesOtherLocation
+    ? null
+    : Number(parsed.data.location_id);
+  const locationOther = usesOtherLocation
+    ? (parsed.data.location_other?.trim() ?? null)
+    : null;
 
   const insertPayload: Record<string, unknown> = {
     user_id: session.authUser.id,
@@ -103,7 +114,8 @@ export async function createReport(
     item_name: parsed.data.item_name,
     category_id: parsed.data.category_id,
     date_occurred: parsed.data.date_occurred,
-    location_id: parsed.data.location_id,
+    location_id: locationId,
+    location_other: locationOther,
     dropoff_location_id: dropoff,
     description_public: parsed.data.description_public,
     contact_preference: parsed.data.contact_preference,
@@ -194,6 +206,7 @@ export async function createReport(
   // notifikasi admin dibuat oleh trigger DB log_report_created() (migration 0010/0011).
   // Jangan diduplikasi di sini agar pengguna tidak menerima notifikasi ganda.
 
+  revalidatePublicData();
   revalidatePath("/");
   revalidatePath("/cari");
   revalidatePath("/dashboard");
@@ -413,6 +426,7 @@ export async function createClaim(
     }
   }
 
+  revalidatePublicData();
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/klaim");
   revalidatePath(`/laporan/${reportId}`);

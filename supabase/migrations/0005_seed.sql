@@ -17,14 +17,14 @@ set name = excluded.name,
 
 insert into public.campus_locations (name, building, description, latitude, longitude)
 values
-  ('Perpustakaan Pusat', 'Gedung A', 'Area baca, ruang diskusi, dan lobi perpustakaan.', -6.9178000, 107.6185000),
-  ('Gedung Fakultas Teknik', 'Gedung B', 'Ruang kelas dan lobi fakultas teknik.', -6.9186000, 107.6197000),
-  ('Laboratorium Komputer', 'Gedung C', 'Laboratorium komputer lantai 2 dan 3.', -6.9192000, 107.6189000),
-  ('Kantin Kampus', 'Area Terbuka', 'Kantin utama dan area makan bersama.', -6.9171000, 107.6202000),
-  ('Area Parkir Utama', 'Area Terbuka', 'Parkir motor dan mobil dekat gerbang utama.', -6.9165000, 107.6193000),
-  ('Auditorium', 'Gedung D', 'Aula serbaguna dan ruang seminar.', -6.9180000, 107.6208000),
-  ('Masjid Kampus', 'Area Terbuka', 'Masjid dan area wudu kampus.', -6.9169000, 107.6181000),
-  ('Gedung Layanan Terpadu', 'Gedung E', 'Titik penyerahan barang temuan dan layanan administrasi.', -6.9174000, 107.6190000)
+  ('Perpustakaan Pusat', 'Gedung A', 'Area baca, ruang diskusi, dan lobi perpustakaan.', -6.7533000, 108.5135000),
+  ('Gedung Fakultas Teknik', 'Gedung B', 'Ruang kelas dan lobi fakultas teknik.', -6.7540000, 108.5150000),
+  ('Laboratorium Komputer', 'Gedung C', 'Laboratorium komputer lantai 2 dan 3.', -6.7545000, 108.5140000),
+  ('Kantin Kampus', 'Area Terbuka', 'Kantin utama dan area makan bersama.', -6.7525000, 108.5120000),
+  ('Area Parkir Utama', 'Area Terbuka', 'Parkir motor dan mobil dekat gerbang utama.', -6.7520000, 108.5130000),
+  ('Auditorium', 'Gedung D', 'Aula serbaguna dan ruang seminar.', -6.7550000, 108.5160000),
+  ('Masjid Kampus', 'Area Terbuka', 'Masjid dan area wudu kampus.', -6.7515000, 108.5110000),
+  ('Gedung Layanan Terpadu', 'Gedung E', 'Titik penyerahan barang temuan dan layanan administrasi.', -6.7530000, 108.5130000)
 on conflict (name) do update
 set building = excluded.building,
     description = excluded.description,

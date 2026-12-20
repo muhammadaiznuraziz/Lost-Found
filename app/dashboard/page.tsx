@@ -13,6 +13,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { StatCard } from "@/components/dashboard/stat-card";
+import { StaggerGroup, StaggerItem } from "@/components/motion/reveal";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { requireUser } from "@/lib/auth";
 import {
@@ -31,13 +32,11 @@ export default async function DashboardPage() {
   const userId = session.authUser.id;
   const profile = session.profile;
 
-  const [stats, reports, notifications] = await Promise.all([
+  const [stats, recentReports, notifications] = await Promise.all([
     getStudentStats(userId),
-    getUserReports(userId),
+    getUserReports(userId, { limit: 4 }),
     getNotifications(userId, 5),
   ]);
-
-  const recentReports = reports.slice(0, 4);
   const firstName = profile?.full_name.split(" ")[0] ?? "Kawan";
 
   return (
@@ -57,35 +56,43 @@ export default async function DashboardPage() {
         }
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          label="Barang hilang"
-          value={stats.lost}
-          icon={PackageSearch}
-          tone="danger"
-          hint="Laporan kehilangan milikmu"
-        />
-        <StatCard
-          label="Barang temuan"
-          value={stats.found}
-          icon={PackageOpen}
-          hint="Laporan temuan milikmu"
-        />
-        <StatCard
-          label="Klaim aktif"
-          value={stats.activeClaims}
-          icon={KeyRound}
-          tone="info"
-          hint="Menunggu atau sedang diperiksa"
-        />
-        <StatCard
-          label="Notifikasi baru"
-          value={stats.unreadNotifications}
-          icon={Bell}
-          tone="accent"
-          hint="Belum kamu baca"
-        />
-      </div>
+      <StaggerGroup className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <StaggerItem>
+          <StatCard
+            label="Barang hilang"
+            value={stats.lost}
+            icon={PackageSearch}
+            tone="danger"
+            hint="Laporan kehilangan milikmu"
+          />
+        </StaggerItem>
+        <StaggerItem>
+          <StatCard
+            label="Barang temuan"
+            value={stats.found}
+            icon={PackageOpen}
+            hint="Laporan temuan milikmu"
+          />
+        </StaggerItem>
+        <StaggerItem>
+          <StatCard
+            label="Klaim aktif"
+            value={stats.activeClaims}
+            icon={KeyRound}
+            tone="info"
+            hint="Menunggu atau sedang diperiksa"
+          />
+        </StaggerItem>
+        <StaggerItem>
+          <StatCard
+            label="Notifikasi baru"
+            value={stats.unreadNotifications}
+            icon={Bell}
+            tone="accent"
+            hint="Belum kamu baca"
+          />
+        </StaggerItem>
+      </StaggerGroup>
 
       <div className="grid gap-5 lg:grid-cols-[1.15fr_0.85fr]">
         <section className="rounded-[var(--radius-card)] border border-line bg-surface shadow-[var(--shadow-card)]">
@@ -107,13 +114,13 @@ export default async function DashboardPage() {
           </div>
 
           {recentReports.length > 0 ? (
-            <ul className="divide-y divide-line">
+            <StaggerGroup as="ul" className="divide-y divide-line" stagger={0.045}>
               {recentReports.map((report) => {
                 const displayStatus =
                   report.item_report_status?.[0]?.display_status;
 
                 return (
-                  <li key={report.id}>
+                  <StaggerItem as="li" key={report.id}>
                     <Link
                       href={`/dashboard/laporan/${report.id}`}
                       className="flex items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-surface-2"
@@ -132,10 +139,10 @@ export default async function DashboardPage() {
                         status={displayStatus ?? report.report_status}
                       />
                     </Link>
-                  </li>
+                  </StaggerItem>
                 );
               })}
-            </ul>
+            </StaggerGroup>
           ) : (
             <div className="px-5 py-10">
               <EmptyState
@@ -181,9 +188,9 @@ export default async function DashboardPage() {
           </div>
 
           {notifications.length > 0 ? (
-            <ul className="divide-y divide-line">
+            <StaggerGroup as="ul" className="divide-y divide-line" stagger={0.045}>
               {notifications.map((notification) => (
-                <li key={notification.id} className="px-5 py-3.5">
+                <StaggerItem as="li" key={notification.id} className="px-5 py-3.5">
                   <div className="flex items-start gap-2">
                     <span
                       className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${
@@ -203,9 +210,9 @@ export default async function DashboardPage() {
                       </p>
                     </div>
                   </div>
-                </li>
+                </StaggerItem>
               ))}
-            </ul>
+            </StaggerGroup>
           ) : (
             <p className="px-5 py-10 text-center text-sm text-muted">
               Belum ada notifikasi.
@@ -224,7 +231,7 @@ export default async function DashboardPage() {
         </section>
       </div>
 
-      <section className="grid gap-3 sm:grid-cols-3">
+      <StaggerGroup className="grid gap-3 sm:grid-cols-3" delay={0.05}>
         {[
           {
             href: "/laporkan/baru?type=LOST",
@@ -242,22 +249,23 @@ export default async function DashboardPage() {
             body: "Telusuri laporan yang sudah tayang.",
           },
         ].map((item) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            className="group rounded-[var(--radius-card)] border border-line bg-surface p-4 transition-colors hover:border-brand/40 hover:bg-brand-soft/30"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-sm font-semibold text-ink">{item.title}</p>
-              <ArrowRight
-                className="h-4 w-4 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-brand"
-                aria-hidden
-              />
-            </div>
-            <p className="mt-1 text-xs text-muted">{item.body}</p>
-          </Link>
+          <StaggerItem key={item.href} className="h-full">
+            <Link
+              href={item.href}
+              className="group block h-full rounded-[var(--radius-card)] border border-line bg-surface p-4 transition-colors hover:border-brand/40 hover:bg-brand-soft/30"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-sm font-semibold text-ink">{item.title}</p>
+                <ArrowRight
+                  className="h-4 w-4 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-brand"
+                  aria-hidden
+                />
+              </div>
+              <p className="mt-1 text-xs text-muted">{item.body}</p>
+            </Link>
+          </StaggerItem>
         ))}
-      </section>
+      </StaggerGroup>
     </div>
   );
 }

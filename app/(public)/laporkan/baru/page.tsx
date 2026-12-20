@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ChevronLeft, Info, PackageSearch, Sparkles } from "lucide-react";
-import { ReportForm } from "@/components/reports/report-form";
+import { ReportFormWithMap } from "@/components/reports/report-form-with-map";
 import { requireUser } from "@/lib/auth";
 import { getCategories, getLocations } from "@/lib/data/reference";
 import { getReportById } from "@/lib/data/reports";
@@ -53,7 +53,7 @@ export default async function NewReportPage({ searchParams }: Props) {
   const isFound = type === "FOUND";
 
   return (
-    <div className="page-shell max-w-3xl mx-auto px-4 pb-6 sm:px-6 sm:pb-10 lg:pb-12">
+    <div className="page-shell max-w-6xl mx-auto px-4 pb-6 sm:px-6 sm:pb-10 lg:pb-12">
       {/* Back Navigation Bar */}
       <div className="flex items-center justify-between">
         <Link
@@ -141,16 +141,14 @@ export default async function NewReportPage({ searchParams }: Props) {
         </p>
       </div>
 
-      {/* Form Container Card */}
-      <main className="mt-6 rounded-2xl border border-line bg-surface p-4.5 shadow-sm sm:p-6 md:p-8">
-        <ReportForm
-          type={type}
-          categories={categories}
-          locations={locations}
-          defaultEmail={session.profile?.email ?? session.authUser.email ?? ""}
-          referenceReport={referenceReport}
-        />
-      </main>
+      {/* Form Container Card + Peta Kampus */}
+      <ReportFormWithMap
+        type={type}
+        categories={categories}
+        locations={locations}
+        defaultEmail={session.profile?.email ?? session.authUser.email ?? ""}
+        referenceReport={referenceReport}
+      />
     </div>
   );
 }

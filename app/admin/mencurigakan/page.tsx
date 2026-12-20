@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input, Select } from "@/components/ui/field";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { Pagination } from "@/components/reports/pagination";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { getAdminFlags } from "@/lib/data/admin";
 import { cn, formatDateTime } from "@/lib/utils";
@@ -21,19 +22,23 @@ const statuses = [
   { value: "DISMISSED", label: "Diabaikan" },
 ] as const;
 
+const PAGE_SIZE = 20;
+
 export default async function AdminFlagsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string; message?: string; error?: string }>;
+  searchParams: Promise<{ status?: string; page?: string; message?: string; error?: string }>;
 }) {
   const query = await searchParams;
   const status = statuses.some((item) => item.value === query.status)
     ? query.status
     : undefined;
-  const flags = await getAdminFlags();
-  const filtered = status
-    ? flags.filter((item) => item.flag.flag_status === status)
-    : flags;
+  const page = Math.max(1, Number.parseInt(query.page ?? "1", 10) || 1);
+  const { items: filtered, totalPages } = await getAdminFlags({
+    status,
+    page,
+    pageSize: PAGE_SIZE,
+  });
 
   return (
     <div className="space-y-5">
@@ -150,6 +155,13 @@ export default async function AdminFlagsPage({
           description="Belum ada laporan mencurigakan yang cocok dengan filter ini."
         />
       )}
+
+      <Pagination
+        page={page}
+        totalPages={totalPages}
+        basePath="/admin/mencurigakan"
+        params={{ status }}
+      />
     </div>
   );
 }

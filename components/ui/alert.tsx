@@ -1,3 +1,5 @@
+"use client";
+
 import {
   AlertTriangle,
   CheckCircle2,
@@ -6,7 +8,9 @@ import {
   XCircle,
   type LucideIcon,
 } from "lucide-react";
+import { motion } from "motion/react";
 import type { ReactNode } from "react";
+import { SPRING_SOFT } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 export type AlertTone = "info" | "success" | "warning" | "danger";
@@ -16,27 +20,24 @@ const config: Record<
   { className: string; icon: LucideIcon; iconColor: string }
 > = {
   info: {
-    className: "border-info/30 bg-info-soft/60 text-info-strong dark:text-info",
+    className: "border-info/30 bg-info-soft/60 text-info-strong",
     icon: Info,
-    iconColor: "text-info",
+    iconColor: "text-info-strong",
   },
   success: {
-    className:
-      "border-brand/30 bg-brand-soft/60 text-brand-strong dark:text-brand",
+    className: "border-brand/30 bg-brand-soft/60 text-brand-strong",
     icon: CheckCircle2,
-    iconColor: "text-brand",
+    iconColor: "text-brand-strong",
   },
   warning: {
-    className:
-      "border-accent/35 bg-accent-soft/60 text-accent-strong dark:text-accent",
+    className: "border-accent/35 bg-accent-soft/60 text-accent-strong",
     icon: AlertTriangle,
-    iconColor: "text-accent",
+    iconColor: "text-accent-strong",
   },
   danger: {
-    className:
-      "border-danger/30 bg-danger-soft/60 text-danger-strong dark:text-danger",
+    className: "border-danger/30 bg-danger-soft/60 text-danger-strong",
     icon: XCircle,
-    iconColor: "text-danger",
+    iconColor: "text-danger-strong",
   },
 };
 
@@ -61,9 +62,13 @@ export function Alert({
   const isDanger = tone === "danger";
 
   return (
-    <div
+    <motion.div
       role={isDanger ? "alert" : "status"}
       aria-live={isDanger ? "assertive" : "polite"}
+      initial={{ opacity: 0, y: -8, scale: 0.985 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: -6, scale: 0.985, transition: { duration: 0.16 } }}
+      transition={SPRING_SOFT}
       className={cn(
         "relative flex items-start justify-between gap-3 rounded-xl border p-4 text-xs sm:text-sm shadow-sm transition-all",
         toneClass,
@@ -100,6 +105,6 @@ export function Alert({
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
       )}
-    </div>
+    </motion.div>
   );
 }

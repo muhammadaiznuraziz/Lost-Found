@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
+import { ViewTransition } from "react";
 import { notFound } from "next/navigation";
 import {
   ArrowRight,
@@ -35,7 +37,7 @@ import {
   getReportClaims,
 } from "@/lib/data/reports";
 import { publicPhotoUrl } from "@/lib/supabase/storage";
-import { formatDate, formatDateTime } from "@/lib/utils";
+import { formatDate, formatDateTime, reportLocationName } from "@/lib/utils";
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -140,40 +142,48 @@ export default async function ReportDetailPage({
         <div className="space-y-6">
           {/* Main Photo Gallery Container */}
           <Card className="overflow-hidden border-line bg-surface shadow-sm rounded-2xl">
-            <div className="relative aspect-video sm:aspect-[4/3] w-full overflow-hidden bg-surface-2">
-              {primary ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={publicPhotoUrl(primary.storage_path) ?? ""}
-                  alt={primary.alt_text ?? report.item_name}
-                  className={`h-full w-full object-cover transition-transform duration-300 hover:scale-105 ${
-                    returned ? "grayscale opacity-70" : ""
-                  }`}
-                />
-              ) : (
-                <div className="dot-grid flex h-full w-full flex-col items-center justify-center gap-3 text-muted p-6">
-                  <PackageOpen
-                    className="h-12 w-12 stroke-[1.25]"
-                    aria-hidden="true"
+            <ViewTransition
+              name={`report-photo-${report.id}`}
+              share="morph"
+              default="none"
+            >
+              <div className="relative aspect-video sm:aspect-[4/3] w-full overflow-hidden bg-surface-2">
+                {primary ? (
+                  <Image
+                    src={publicPhotoUrl(primary.storage_path) ?? ""}
+                    alt={primary.alt_text ?? report.item_name}
+                    fill
+                    priority
+                    sizes="(min-width: 1024px) 55vw, 100vw"
+                    className={`object-cover transition-transform duration-300 hover:scale-105 ${
+                      returned ? "grayscale opacity-70" : ""
+                    }`}
                   />
-                  <p className="text-sm font-medium">
-                    Tidak ada foto terlampir
-                  </p>
+                ) : (
+                  <div className="dot-grid flex h-full w-full flex-col items-center justify-center gap-3 text-muted p-6">
+                    <PackageOpen
+                      className="h-12 w-12 stroke-[1.25]"
+                      aria-hidden="true"
+                    />
+                    <p className="text-sm font-medium">
+                      Tidak ada foto terlampir
+                    </p>
+                  </div>
+                )}
+
+                {/* Stempel "Sudah Kembali ke Pemilik" untuk barang yang sudah kembali */}
+                {returned && <ReturnedStampOverlay />}
+
+                {/* Status Overlay Badges */}
+                <div className="absolute left-3 top-3 sm:left-4 sm:top-4 flex flex-wrap gap-2">
+                  <StatusBadge kind="type" status={report.report_type} />
+                  <StatusBadge
+                    kind="item"
+                    status={displayStatus ?? report.report_status}
+                  />
                 </div>
-              )}
-
-              {/* Stempel "Sudah Kembali ke Pemilik" untuk barang yang sudah kembali */}
-              {returned && <ReturnedStampOverlay />}
-
-              {/* Status Overlay Badges */}
-              <div className="absolute left-3 top-3 sm:left-4 sm:top-4 flex flex-wrap gap-2">
-                <StatusBadge kind="type" status={report.report_type} />
-                <StatusBadge
-                  kind="item"
-                  status={displayStatus ?? report.report_status}
-                />
               </div>
-            </div>
+            </ViewTransition>
 
             {/* Thumbnail Strip */}
             {photos.length > 1 && (
@@ -183,14 +193,14 @@ export default async function ReportDetailPage({
                     key={photo.id}
                     className="relative aspect-square overflow-hidden rounded-lg border border-line bg-surface-2"
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
+                    <Image
                       src={publicPhotoUrl(photo.storage_path) ?? ""}
                       alt={photo.alt_text ?? report.item_name}
-                      className={`h-full w-full object-cover transition-opacity hover:opacity-90 ${
+                      fill
+                      sizes="(min-width: 1024px) 14vw, 25vw"
+                      className={`object-cover transition-opacity hover:opacity-90 ${
                         returned ? "grayscale opacity-70" : ""
                       }`}
-                      loading="lazy"
                     />
                     {returned && <ReturnedStampOverlay compact />}
                   </div>
@@ -280,7 +290,7 @@ export default async function ReportDetailPage({
                   Lokasi Terkait
                 </dt>
                 <dd className="mt-1.5 text-sm font-semibold text-ink">
-                  {report.campus_locations?.name ?? "Tidak diketahui"}
+                  {reportLocationName(report.campus_locations, report.location_other, "Tidak diketahui")}
                 </dd>
               </div>
             </dl>
@@ -563,7 +573,7 @@ export default async function ReportDetailPage({
               Lihat Kategori Ini →
             </Link>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {related.map((item) => (
               <ReportCard key={item.id} report={item} />
             ))}

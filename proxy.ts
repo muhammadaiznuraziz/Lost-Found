@@ -17,6 +17,21 @@ function isProtectedPath(pathname: string) {
   );
 }
 
+function isNetworkAuthError(error: {
+  name?: string;
+  message?: string;
+  status?: number;
+}) {
+  return (
+    error.name === "AuthRetryableFetchError" ||
+    error.name === "AuthUnknownError" ||
+    error.status === 0 ||
+    /fetch failed|ENOTFOUND|ECONNREFUSED|ETIMEDOUT|network/i.test(
+      error.message ?? "",
+    )
+  );
+}
+
 export async function proxy(request: NextRequest) {
   if (!isSupabaseConfigured) {
     return NextResponse.next({ request });
@@ -41,13 +56,31 @@ export async function proxy(request: NextRequest) {
     },
   });
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // getClaims() memverifikasi JWT secara lokal bila project memakai asymmetric
+  // signing key (tanpa round-trip ke Auth server tiap request). Untuk symmetric
+  // key ia otomatis fallback ke server seperti getUser().
+  let userId: string | null = null;
+  let authUnavailable = false;
+
+  try {
+    const { data, error } = await supabase.auth.getClaims();
+    userId = data?.claims?.sub ?? null;
+    if (!userId && error && isNetworkAuthError(error)) {
+      authUnavailable = true;
+    }
+  } catch {
+    authUnavailable = true;
+  }
+
+  // Saat jaringan bermasalah, jangan paksa redirect ke /login; biarkan halaman
+  // (requireUser/requireAdmin) menangani sesi dan error dengan semestinya.
+  if (authUnavailable) {
+    return response;
+  }
 
   const { pathname, search } = request.nextUrl;
 
-  if (!user && isProtectedPath(pathname)) {
+  if (!userId && isProtectedPath(pathname)) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = "";
@@ -55,7 +88,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  if (user && AUTH_ROUTES.has(pathname)) {
+  if (userId && AUTH_ROUTES.has(pathname)) {
     const url = request.nextUrl.clone();
     url.pathname = "/dashboard";
     url.search = "";

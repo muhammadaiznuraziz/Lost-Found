@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -30,7 +31,7 @@ import {
   getReportHistory,
 } from "@/lib/data/reports";
 import { publicPhotoUrl } from "@/lib/supabase/storage";
-import { formatDate, formatDateTime } from "@/lib/utils";
+import { formatDate, formatDateTime, reportLocationName } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Detail Laporan",
@@ -78,6 +79,7 @@ export default async function MyReportDetailPage({
   const primary =
     report.report_photos.find((photo) => photo.is_primary) ??
     report.report_photos[0];
+  const primaryUrl = publicPhotoUrl(primary?.storage_path);
 
   return (
     <div className="space-y-5">
@@ -158,12 +160,14 @@ export default async function MyReportDetailPage({
         <div className="space-y-5">
           <Card className="overflow-hidden">
             <div className="relative aspect-[16/9] bg-surface-2">
-              {primary ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={publicPhotoUrl(primary.storage_path) ?? ""}
+              {primary && primaryUrl ? (
+                <Image
+                  src={primaryUrl}
                   alt={primary.alt_text ?? report.item_name}
-                  className={`h-full w-full object-cover ${
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 55vw"
+                  priority
+                  className={`object-cover ${
                     returned ? "grayscale opacity-70" : ""
                   }`}
                 />
@@ -188,7 +192,7 @@ export default async function MyReportDetailPage({
               <dl className="grid gap-2 pt-2 sm:grid-cols-2">
                 <div className="flex items-center gap-2 text-sm text-ink-soft">
                   <MapPin className="h-4 w-4 text-muted" aria-hidden />
-                  {report.campus_locations?.name ?? "Lokasi tidak diketahui"}
+                  {reportLocationName(report.campus_locations, report.location_other)}
                 </div>
                 <div className="flex items-center gap-2 text-sm text-ink-soft">
                   <CalendarDays className="h-4 w-4 text-muted" aria-hidden />

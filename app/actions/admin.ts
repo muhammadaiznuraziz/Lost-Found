@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { requireAdmin } from "@/lib/auth";
+import { revalidatePublicData } from "@/lib/revalidate";
 
 function withMessage(path: string, key: "message" | "error", value: string) {
   return `${path}?${key}=${encodeURIComponent(value)}`;
@@ -61,6 +62,8 @@ export async function reviewReportAction(formData: FormData) {
     redirect(withMessage(`/admin/laporan/${reportId}`, "error", error.message));
   }
 
+  revalidatePublicData();
+
   void session;
   redirect(
     withMessage(
@@ -113,6 +116,8 @@ export async function reviewClaimAction(formData: FormData) {
   if (error) {
     redirect(withMessage(`/admin/klaim/${claimId}`, "error", error.message));
   }
+
+  revalidatePublicData();
 
   redirect(
     withMessage(
@@ -202,6 +207,8 @@ export async function completeHandoverAction(formData: FormData) {
     redirect(withMessage("/admin/pengembalian", "error", error.message));
   }
 
+  revalidatePublicData();
+
   redirect(
     withMessage(
       "/admin/pengembalian",
@@ -262,6 +269,8 @@ export async function completeOfflineHandoverAction(formData: FormData) {
   if (error) {
     redirect(withMessage(backTo, "error", error.message));
   }
+
+  revalidatePublicData();
 
   redirect(
     withMessage(

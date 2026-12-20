@@ -21,9 +21,9 @@ import { Card } from "@/components/ui/card";
 import { CLAIM_STATUS, REPORT_STATUS } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: "Cara Kerja | Lost&Found UMC",
+  title: "Cara Kerja",
   description:
-    "Pelajari alur pelaporan, verifikasi, klaim, dan pengembalian barang di Lost&Found kampus.",
+    "Pelajari alur pelaporan, verifikasi, klaim, dan pengembalian barang di UMCheck kampus.",
 };
 
 const reportStatuses = [
@@ -56,7 +56,7 @@ export default function HowItWorksPage() {
             Dari Laporan Sampai Barang Kembali
           </h1>
           <p className="text-sm sm:text-base leading-relaxed text-muted">
-            Lost&amp;Found UMC menjamin transparansi pelaporan. Baik kamu yang
+            UMCheck menjamin transparansi pelaporan. Baik kamu yang
             kehilangan atau menemukan barang, ikuti alur terverifikasi berikut.
           </p>
 
@@ -86,7 +86,7 @@ export default function HowItWorksPage() {
       </header>
 
       {/* 2. 3 TAHAP UTAMA (BENTO CARDS) */}
-      <section className="space-y-4">
+      <section className="space-y-4" data-reveal="idle">
         <div className="text-center max-w-xl mx-auto space-y-1">
           <h2 className="text-xl sm:text-2xl font-bold text-ink">
             3 Langkah Sederhana
@@ -143,7 +143,7 @@ export default function HowItWorksPage() {
       </section>
 
       {/* 3. DUAL TRACK GUIDE (JIKALAU HILANG VS NEMU) */}
-      <section className="grid gap-6 lg:grid-cols-2">
+      <section className="grid gap-6 lg:grid-cols-2" data-reveal="idle">
         {/* Track 1: Kehilangan */}
         <div className="rounded-[28px] border border-line bg-surface p-6 sm:p-8 shadow-xs space-y-6">
           <div className="flex items-center gap-3 border-b border-line pb-4">
@@ -212,7 +212,7 @@ export default function HowItWorksPage() {
       </section>
 
       {/* 4. EXPLANATION OF STATUSES */}
-      <section className="space-y-6">
+      <section className="space-y-6" data-reveal="idle">
         <div className="space-y-1">
           <h2 className="text-xl sm:text-2xl font-bold text-ink">
             Memahami Status
@@ -290,10 +290,10 @@ export default function HowItWorksPage() {
       </section>
 
       {/* 5. CTA BOTTOM */}
-      <section className="rounded-[28px] border border-brand/20 bg-gradient-to-r from-brand-soft/60 to-surface p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xs">
+      <section className="rounded-[28px] border border-brand/20 bg-gradient-to-r from-brand-soft/60 to-surface p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xs" data-reveal="idle">
         <div className="space-y-1 text-center sm:text-left">
           <h2 className="text-xl font-bold text-ink">
-            Siap Menggunakan Lost&Found?
+            Siap Menggunakan UMCheck?
           </h2>
           <p className="text-xs sm:text-sm text-muted">
             Daftar dengan akun mahasiswa/staf UMC untuk mulai melapor.

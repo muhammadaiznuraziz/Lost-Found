@@ -41,6 +41,7 @@ export function Pagination({
       <Link
         href={href(Math.max(1, page - 1))}
         aria-disabled={page <= 1}
+        tabIndex={page <= 1 ? -1 : undefined}
         className={cn(
           "inline-flex h-9 items-center gap-1 rounded-[var(--radius-control)] border border-line-strong px-3 text-sm font-medium",
           page <= 1
@@ -78,6 +79,7 @@ export function Pagination({
       <Link
         href={href(Math.min(totalPages, page + 1))}
         aria-disabled={page >= totalPages}
+        tabIndex={page >= totalPages ? -1 : undefined}
         className={cn(
           "inline-flex h-9 items-center gap-1 rounded-[var(--radius-control)] border border-line-strong px-3 text-sm font-medium",
           page >= totalPages

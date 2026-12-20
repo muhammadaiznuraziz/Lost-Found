@@ -18,7 +18,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { requireUser } from "@/lib/auth";
 import { getClaimById } from "@/lib/data/claims";
-import { formatDate, formatDateTime } from "@/lib/utils";
+import { formatDate, formatDateTime, reportLocationName } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Detail Klaim",
@@ -194,7 +194,7 @@ export default async function ClaimDetailPage({
               </p>
               <p className="mt-1 text-xs text-muted">
                 {report.report_number} ·{" "}
-                {report.campus_locations?.name ?? "Lokasi tidak diketahui"} ·{" "}
+                {reportLocationName(report.campus_locations, report.location_other)} ·{" "}
                 {formatDate(report.date_occurred)}
               </p>
             </Card>

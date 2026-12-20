@@ -1,4 +1,14 @@
+import Image from "next/image";
 import { cn, initials } from "@/lib/utils";
+
+/**
+ * Hanya URL yang cocok dengan `images.remotePatterns` (atau aset lokal) yang
+ * boleh lewat optimizer. Avatar dari provider eksternal lain tetap tampil
+ * dengan `unoptimized` supaya tidak error.
+ */
+function isOptimizable(src: string) {
+  return src.startsWith("/") || /^https:\/\/[^/]+\.supabase\.co\//.test(src);
+}
 
 export function Avatar({
   name,
@@ -20,14 +30,20 @@ export function Avatar({
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-soft font-semibold text-brand-strong",
+        "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-soft font-semibold text-brand-strong",
         sizes[size],
         className,
       )}
     >
       {src ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt="" className="h-full w-full object-cover" />
+        <Image
+          src={src}
+          alt=""
+          fill
+          sizes="56px"
+          unoptimized={!isOptimizable(src)}
+          className="object-cover"
+        />
       ) : (
         initials(name)
       )}

@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { getSessionUser } from "@/lib/auth";
-import { NAV_LINKS } from "@/lib/constants";
 import { Logo } from "@/components/ui/logo";
+import { DesktopNav } from "./desktop-nav";
 import { MobileNav } from "./mobile-nav";
 import { UserMenu } from "./user-menu";
 
@@ -23,26 +23,13 @@ export async function SiteHeader() {
           {/* KAPSUL 2: Navigasi Links & Group Tombol Aksi */}
           <div className="pointer-events-auto flex h-12 items-center justify-between gap-8 rounded-full bg-surface/90 px-6 shadow-lg backdrop-blur-md border border-line/30">
             {/* Navigation Links */}
-            <nav
-              className="flex items-center gap-6"
-              aria-label="Navigasi utama"
-            >
-              {NAV_LINKS.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className="text-sm font-semi text-brand transition-opacity hover:opacity-80"
-                >
-                  {link.label}
-                </Link>
-              ))}
-            </nav>
+            <DesktopNav />
 
             {/* Action Buttons Group: Menempel Rapi & Punya Separator/Gap Khusus di Kiri */}
             <div className="flex items-center gap-0 pl-4 border-l border-line/20">
               <Link
                 href="/laporkan"
-                className="inline-flex items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-sm font-semi text-on-brand shadow-sm transition-transform hover:opacity-90 active:scale-95"
+                className="inline-flex items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-sm font-semibold text-on-brand shadow-sm transition-transform hover:opacity-90 active:scale-95"
               >
                 <Plus className="h-4 w-4 stroke-[2.5]" aria-hidden />
                 Laporkan
@@ -58,7 +45,7 @@ export async function SiteHeader() {
               ) : (
                 <Link
                   href="/login"
-                  className="inline-flex items-center justify-center rounded-full bg-brand px-4 py-2 text-sm font-semi text-on-brand shadow-sm transition-transform hover:opacity-90 active:scale-95"
+                  className="inline-flex items-center justify-center rounded-full bg-brand px-4 py-2 text-sm font-semibold text-on-brand shadow-sm transition-transform hover:opacity-90 active:scale-95"
                 >
                   Login
                 </Link>

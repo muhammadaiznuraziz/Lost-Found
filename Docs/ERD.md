@@ -1,6 +1,6 @@
-# ERD Lost&Found — Sistem Informasi Barang Hilang dan Temuan Kampus
+# ERD UMCheck — Sistem Informasi Barang Hilang dan Temuan Kampus
 
-Untuk website **Lost&Found**, ERD (Entity Relationship Diagram) harus menggambarkan proses bisnis secara utuh, mulai dari mahasiswa membuat laporan, admin memverifikasi laporan, pengguna mengajukan klaim kepemilikan, sampai barang benar-benar dikembalikan.
+Untuk website **UMCheck**, ERD (Entity Relationship Diagram) harus menggambarkan proses bisnis secara utuh, mulai dari mahasiswa membuat laporan, admin memverifikasi laporan, pengguna mengajukan klaim kepemilikan, sampai barang benar-benar dikembalikan.
 
 ERD ini dirancang untuk MVP yang bisa dikembangkan menjadi website sungguhan, bukan sekadar diagram untuk tugas IMK.
 
@@ -8,7 +8,7 @@ Ada satu keputusan penting: **laporan barang hilang, laporan barang temuan, klai
 
 ## 1. Entitas utama dalam ERD
 
-ERD Lost&Found terdiri dari 13 entitas inti:
+ERD UMCheck terdiri dari 13 entitas inti:
 
 | No. | Entitas                 | Fungsi                                                       |
 | --: | ----------------------- | ------------------------------------------------------------ |
@@ -585,7 +585,7 @@ Bagian ini penting untuk menjelaskan ERD saat presentasi tugas IMK atau basis da
 **Penjelasan kardinalitas:**
 
 - **1 : N (One-to-Many):** Satu data pada tabel pertama dapat berhubungan dengan banyak data pada tabel kedua.
-- **1 : 1 (One-to-One):** Satu data hanya berhubungan dengan satu data lain. Relasi ini belum menjadi relasi utama pada desain Lost&Found.
+- **1 : 1 (One-to-One):** Satu data hanya berhubungan dengan satu data lain. Relasi ini belum menjadi relasi utama pada desain UMCheck.
 - **M : N (Many-to-Many):** Banyak data pada satu tabel dapat berhubungan dengan banyak data pada tabel lain. Jika hubungan ini diperlukan, biasanya dibuat tabel penghubung.
 
 Perlu diingat bahwa kardinalitas di atas menggambarkan relasi dasar. Contohnya, meskipun satu klaim secara teknis dapat memiliki beberapa catatan penyerahan, kebijakan aplikasi dapat membatasi agar hanya ada satu penyerahan aktif untuk setiap klaim.
@@ -706,7 +706,7 @@ Sebelum mulai coding, ada beberapa hal yang perlu dipastikan.
 
 ---
 
-## 9. Kesimpulan ERD Lost&Found
+## 9. Kesimpulan ERD UMCheck
 
 Struktur ini membagi sistem menjadi lima kelompok besar:
 
@@ -716,6 +716,6 @@ Struktur ini membagi sistem menjadi lima kelompok besar:
 4. **Klaim dan pengembalian:** `claims`, `claim_evidence`, `claim_status_history`, `handovers`
 5. **Keamanan dan komunikasi:** `notifications`, `audit_logs`
 
-Dengan desain tersebut, Lost&Found dapat mendukung alur dari pelaporan sampai pengembalian barang, sekaligus menyediakan riwayat yang diperlukan untuk pemeriksaan dan evaluasi.
+Dengan desain tersebut, UMCheck dapat mendukung alur dari pelaporan sampai pengembalian barang, sekaligus menyediakan riwayat yang diperlukan untuk pemeriksaan dan evaluasi.
 
 **Rekomendasi gue:** Untuk tugas kuliah, tampilkan ERD konseptual yang berisi seluruh entitas dan relasi, kemudian sertakan kamus data seperti di atas sebagai dokumentasi pendukung. Untuk implementasi nyata, lanjutkan dengan SQL DDL, constraint, kebijakan RLS, dan pengujian transaksi agar seluruh aturan bisnis benar-benar ditegakkan.

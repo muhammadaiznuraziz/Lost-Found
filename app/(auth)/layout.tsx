@@ -7,7 +7,7 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen w-full bg-gradient-to-b from-brand/10 via-surface to-surface lg:grid lg:grid-cols-2">
+    <div className="min-h-svh w-full bg-gradient-to-b from-brand/10 via-surface to-surface lg:grid lg:grid-cols-2">
       {/* SISI KIRI (Desktop Banner - Sesuai gambar Anda) */}
       <div className="hidden lg:flex flex-col justify-between bg-brand p-12 text-on-brand relative overflow-hidden">
         <Link
@@ -40,13 +40,13 @@ export default function AuthLayout({
         </div>
 
         <p className="text-xs text-on-brand/60">
-          © {new Date().getFullYear()} Lost&Found Universitas Muhammadiyah
+          © {new Date().getFullYear()} UMCheck Universitas Muhammadiyah
           Cirebon.
         </p>
       </div>
 
       {/* SISI KANAN (Form Panel) */}
-      <div className="flex flex-col justify-center items-center min-h-screen lg:min-h-0 p-4 sm:p-8">
+      <div className="flex flex-col justify-center items-center min-h-svh lg:min-h-0 p-4 sm:p-8">
         {/* Navigation Back khusus Mobile */}
         <div className="w-full max-w-md mb-4 lg:hidden">
           <Link

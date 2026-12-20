@@ -4,8 +4,8 @@ import { UserPlus } from "lucide-react";
 import { RegisterForm } from "@/components/auth/register-form";
 
 export const metadata: Metadata = {
-  title: "Daftar | Lost&Found UMC",
-  description: "Buat akun Lost&Found Universitas Muhammadiyah Cirebon.",
+  title: "Daftar",
+  description: "Buat akun UMCheck Universitas Muhammadiyah Cirebon.",
 };
 
 export default function RegisterPage() {

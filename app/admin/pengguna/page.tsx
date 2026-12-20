@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Select } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
+import { Pagination } from "@/components/reports/pagination";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { requireAdmin } from "@/lib/auth";
 import { getAllProfiles } from "@/lib/data/admin";
@@ -15,14 +16,20 @@ export const metadata: Metadata = {
   title: "Pengguna",
 };
 
+const PAGE_SIZE = 20;
+
 export default async function AdminUsersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ message?: string; error?: string }>;
+  searchParams: Promise<{ page?: string; message?: string; error?: string }>;
 }) {
   const session = await requireAdmin();
   const query = await searchParams;
-  const profiles = await getAllProfiles();
+  const page = Math.max(1, Number.parseInt(query.page ?? "1", 10) || 1);
+  const { items: profiles, totalPages } = await getAllProfiles({
+    page,
+    pageSize: PAGE_SIZE,
+  });
 
   return (
     <div className="space-y-5">
@@ -113,6 +120,13 @@ export default async function AdminUsersPage({
           description="Pengguna akan muncul setelah mendaftar."
         />
       )}
+
+      <Pagination
+        page={page}
+        totalPages={totalPages}
+        basePath="/admin/pengguna"
+        params={{}}
+      />
     </div>
   );
 }

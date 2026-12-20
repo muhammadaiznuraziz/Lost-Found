@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/field";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { Pagination } from "@/components/reports/pagination";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { getAdminClaims } from "@/lib/data/admin";
 import { cn, formatDateTime } from "@/lib/utils";
@@ -23,12 +24,15 @@ const claimStatuses = [
   { value: "CANCELLED", label: "Dibatalkan" },
 ] as const;
 
+const PAGE_SIZE = 20;
+
 export default async function AdminClaimsPage({
   searchParams,
 }: {
   searchParams: Promise<{
     status?: string;
     q?: string;
+    page?: string;
     message?: string;
     error?: string;
   }>;
@@ -37,7 +41,13 @@ export default async function AdminClaimsPage({
   const status = claimStatuses.some((item) => item.value === query.status)
     ? query.status
     : undefined;
-  const claims = await getAdminClaims({ status, q: query.q });
+  const page = Math.max(1, Number.parseInt(query.page ?? "1", 10) || 1);
+  const { items: claims, totalPages } = await getAdminClaims({
+    status,
+    q: query.q,
+    page,
+    pageSize: PAGE_SIZE,
+  });
 
   return (
     <div className="page-shell max-w-7xl mx-auto px-4 pb-12 sm:pb-16 space-y-6">
@@ -208,6 +218,13 @@ export default async function AdminClaimsPage({
           />
         </Card>
       )}
+
+      <Pagination
+        page={page}
+        totalPages={totalPages}
+        basePath="/admin/klaim"
+        params={{ status, q: query.q }}
+      />
     </div>
   );
 }

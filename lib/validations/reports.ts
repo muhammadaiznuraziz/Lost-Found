@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { OTHER_LOCATION_VALUE } from "@/lib/constants";
 
 const todayEnd = () => {
   const date = new Date();
@@ -27,10 +28,15 @@ export const reportSchema = z
         (value) => new Date(`${value}T00:00:00`) <= todayEnd(),
         "Tanggal tidak boleh di masa depan.",
       ),
-    location_id: z.coerce
-      .number({ message: "Pilih lokasi." })
-      .int()
-      .positive("Pilih lokasi."),
+    location_id: z
+      .string()
+      .trim()
+      .min(1, "Pilih lokasi."),
+    location_other: z
+      .string()
+      .trim()
+      .max(120, "Nama lokasi maksimal 120 karakter.")
+      .optional(),
     dropoff_location_id: z.string().trim().optional(),
     description_public: z
       .string()
@@ -44,6 +50,27 @@ export const reportSchema = z
     reference_report_id: z.string().trim().optional(),
   })
   .superRefine((data, ctx) => {
+    const usesOtherLocation = data.location_id === OTHER_LOCATION_VALUE;
+
+    if (usesOtherLocation) {
+      if (!data.location_other || data.location_other.length < 3) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["location_other"],
+          message: "Sebutkan lokasi lainnya minimal 3 karakter.",
+        });
+      }
+    } else if (
+      !/^\d+$/.test(data.location_id) ||
+      Number(data.location_id) <= 0
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["location_id"],
+        message: "Pilih lokasi.",
+      });
+    }
+
     if (data.report_type === "FOUND" && !data.dropoff_location_id) {
       ctx.addIssue({
         code: "custom",

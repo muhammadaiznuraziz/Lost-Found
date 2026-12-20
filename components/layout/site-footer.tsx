@@ -34,11 +34,11 @@ export function SiteFooter() {
         <div className="grid gap-10 md:grid-cols-3 md:gap-8">
           {/* COLUMN 1: Platform Overview */}
           <div className="flex flex-col items-start">
-            <span className="mb-4 inline-block rounded-full border border-white/25 bg-white/10 px-3.5 py-1 text-xs font-semi text-white/90 backdrop-blur-sm">
+            <span className="mb-4 inline-block rounded-full border border-white/25 bg-white/10 px-3.5 py-1 text-xs font-semibold text-white/90 backdrop-blur-sm">
               tentang platform
             </span>
             <h3 className="text-xl font-extrabold leading-snug text-white md:text-2xl">
-              Platform Lost &amp; Found Resmi {CAMPUS_NAME}.
+              Platform UMCheck Resmi {CAMPUS_NAME}.
             </h3>
             <p className="mt-2 text-sm text-white/80 leading-relaxed">
               {APP_TAGLINE}
@@ -47,7 +47,7 @@ export function SiteFooter() {
 
           {/* COLUMN 2: Navigation Links */}
           <div className="flex flex-col items-start">
-            <span className="mb-4 inline-block rounded-full border border-white/25 bg-white/10 px-3.5 py-1 text-xs font-semi text-white/90 backdrop-blur-sm">
+            <span className="mb-4 inline-block rounded-full border border-white/25 bg-white/10 px-3.5 py-1 text-xs font-semibold text-white/90 backdrop-blur-sm">
               jelajahi
             </span>
             <ul className="space-y-2 text-lg font-bold text-white">
@@ -67,11 +67,11 @@ export function SiteFooter() {
 
           {/* COLUMN 3: Contact & Support */}
           <div className="flex flex-col items-start">
-            <span className="mb-4 inline-block rounded-full border border-white/25 bg-white/10 px-3.5 py-1 text-xs font-semi text-white/90 backdrop-blur-sm">
+            <span className="mb-4 inline-block rounded-full border border-white/25 bg-white/10 px-3.5 py-1 text-xs font-semibold text-white/90 backdrop-blur-sm">
               pusat bantuan
             </span>
 
-            <div className="space-y-3 text-sm font-semi text-white/90">
+            <div className="space-y-3 text-sm font-semibold text-white/90">
               <p className="flex items-center gap-2">
                 <MapPin className="h-4 w-4 shrink-0 text-amber-300" />
                 Gedung Layanan Terpadu, Lt. 1
@@ -79,10 +79,10 @@ export function SiteFooter() {
               <p className="flex items-center gap-2">
                 <Mail className="h-4 w-4 shrink-0 text-amber-300" />
                 <a
-                  href="mailto:lostfound@kampus.ac.id"
+                  href="mailto:umcheck@kampus.ac.id"
                   className="underline decoration-white/40 underline-offset-4 hover:decoration-white"
                 >
-                  lostfound@kampus.ac.id
+                  umcheck@kampus.ac.id
                 </a>
               </p>
               <p className="flex items-center gap-2 text-xs font-medium text-white/70">
@@ -94,14 +94,16 @@ export function SiteFooter() {
             {/* Social Icons Row */}
             <div className="mt-6 flex items-center gap-2">
               <a
-                href="#"
-                aria-label="Instagram Kampus"
+                href="https://www.instagram.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram Kampus (buka di tab baru)"
                 className="flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white transition-transform active:scale-95 hover:bg-white hover:text-brand"
               >
-                <InstagramIcon className="h-4 w-4" />
+                <InstagramIcon className="h-4 w-4" aria-hidden />
               </a>
               <a
-                href="mailto:lostfound@kampus.ac.id"
+                href="mailto:umcheck@kampus.ac.id"
                 aria-label="Email Helpdesk"
                 className="flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white transition-transform active:scale-95 hover:bg-white hover:text-brand"
               >
@@ -117,16 +119,16 @@ export function SiteFooter() {
           <div className="relative w-full select-none py-2 flex justify-center md:justify-start">
             <Image
               src="/logo.svg"
-              alt="Lost & Found Watermark"
-              width={100}
-              height={550}
+              alt="UMCheck Watermark"
+              width={2045}
+              height={1146}
               className="h-16 w-auto object-contain brightness-0 invert opacity-20 md:h-28 lg:h-36"
               priority
             />
           </div>
 
           {/* Copyright Tag */}
-          <div className="shrink-0 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semi text-white/80 backdrop-blur-sm">
+          <div className="shrink-0 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold text-white/80 backdrop-blur-sm">
             © {new Date().getFullYear()} {CAMPUS_NAME}
           </div>
         </div>

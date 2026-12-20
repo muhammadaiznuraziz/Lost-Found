@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -29,7 +30,7 @@ import {
   getReportHistory,
 } from "@/lib/data/reports";
 import { publicPhotoUrl } from "@/lib/supabase/storage";
-import { formatDate, formatDateTime } from "@/lib/utils";
+import { formatDate, formatDateTime, reportLocationName } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Tinjau Laporan",
@@ -135,22 +136,27 @@ export default async function AdminReportDetailPage({
           <Card className="overflow-hidden">
             {report.report_photos.length > 0 ? (
               <div className="grid gap-2 bg-surface-2 p-2 sm:grid-cols-2">
-                {report.report_photos.map((photo) => (
-                  <a
-                    key={photo.id}
-                    href={publicPhotoUrl(photo.storage_path) ?? "#"}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={publicPhotoUrl(photo.storage_path) ?? "#"}
-                      alt={report.item_name}
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                      loading="lazy"
-                    />
-                  </a>
-                ))}
+                {report.report_photos.map((photo) => {
+                  const photoUrl = publicPhotoUrl(photo.storage_path);
+                  if (!photoUrl) return null;
+                  return (
+                    <a
+                      key={photo.id}
+                      href={photoUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="group relative aspect-[4/3] overflow-hidden rounded-md"
+                    >
+                      <Image
+                        src={photoUrl}
+                        alt={report.item_name}
+                        fill
+                        sizes="(max-width: 640px) 100vw, 50vw"
+                        className="object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                    </a>
+                  );
+                })}
               </div>
             ) : null}
             <div className="space-y-4 p-5">
@@ -172,7 +178,7 @@ export default async function AdminReportDetailPage({
                   <div>
                     <dt className="text-xs text-muted">Lokasi</dt>
                     <dd className="text-ink">
-                      {report.campus_locations?.name ?? "-"}
+                      {reportLocationName(report.campus_locations, report.location_other, "-")}
                     </dd>
                   </div>
                 </div>

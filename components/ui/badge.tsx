@@ -4,9 +4,9 @@ import type { Tone } from "@/lib/constants";
 
 const tones: Record<Tone, string> = {
   brand: "bg-brand-soft text-brand-strong",
-  accent: "bg-accent-soft text-accent",
-  danger: "bg-danger-soft text-danger",
-  info: "bg-info-soft text-info",
+  accent: "bg-accent-soft text-accent-strong",
+  danger: "bg-danger-soft text-danger-strong",
+  info: "bg-info-soft text-info-strong",
   neutral: "bg-surface-2 text-ink-soft",
 };
 

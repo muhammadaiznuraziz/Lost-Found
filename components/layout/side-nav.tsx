@@ -2,17 +2,20 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion } from "motion/react";
 import {
   Bell,
   Flag,
   History,
   KeyRound,
   LayoutDashboard,
+  MapPinned,
   PackageCheck,
   FileText,
   Users,
   type LucideIcon,
 } from "lucide-react";
+import { SPRING_SNAPPY } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 const ICONS: Record<string, LucideIcon> = {
@@ -24,6 +27,7 @@ const ICONS: Record<string, LucideIcon> = {
   flag: Flag,
   history: History,
   bell: Bell,
+  pin: MapPinned,
 };
 
 export function SideNav({
@@ -34,6 +38,9 @@ export function SideNav({
   variant?: "vertical" | "horizontal";
 }) {
   const pathname = usePathname();
+  // Vertikal & horizontal bisa sama-sama ter-mount (disembunyikan via CSS),
+  // jadi indikator dibedakan per varian agar layoutId tidak bentrok.
+  const indicatorId = `side-nav-active-${variant}`;
 
   return (
     <nav
@@ -57,15 +64,24 @@ export function SideNav({
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex items-center gap-2.5 rounded-xl text-sm font-medium transition-colors",
+              "relative flex items-center gap-2.5 rounded-xl text-sm font-medium transition-colors",
               variant === "vertical" ? "px-3 py-2.5" : "shrink-0 px-3 py-2",
               active
-                ? "bg-brand-soft text-brand-strong"
+                ? "text-brand-strong"
                 : "text-ink-soft hover:bg-surface-2 hover:text-ink",
             )}
           >
-            <Icon className="h-4 w-4 shrink-0" aria-hidden />
-            <span className="whitespace-nowrap">{item.label}</span>
+            {active ? (
+              <motion.span
+                layoutId={indicatorId}
+                className="absolute inset-0 rounded-xl bg-brand-soft"
+                transition={SPRING_SNAPPY}
+              />
+            ) : null}
+            <Icon className="relative z-10 h-4 w-4 shrink-0" aria-hidden />
+            <span className="relative z-10 whitespace-nowrap">
+              {item.label}
+            </span>
           </Link>
         );
       })}

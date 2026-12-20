@@ -5,10 +5,11 @@ import { Alert } from "@/components/ui/alert";
 import { Input } from "@/components/ui/field";
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { Pagination } from "@/components/reports/pagination";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { getAdminReports } from "@/lib/data/admin";
 import { REPORT_STATUS_ORDER } from "@/lib/constants";
-import { formatDate, formatDateTime } from "@/lib/utils";
+import { formatDate, formatDateTime, reportLocationName } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 import { FileText } from "lucide-react";
 
@@ -24,10 +25,12 @@ const statusLabels: Record<string, string> = {
   CLOSED: "Ditutup",
 };
 
+const PAGE_SIZE = 20;
+
 export default async function AdminReportsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string; type?: string; q?: string; message?: string; error?: string }>;
+  searchParams: Promise<{ status?: string; type?: string; q?: string; page?: string; message?: string; error?: string }>;
 }) {
   const query = await searchParams;
   const status = REPORT_STATUS_ORDER.includes(
@@ -38,7 +41,14 @@ export default async function AdminReportsPage({
   const type = ["LOST", "FOUND"].includes(query.type ?? "")
     ? query.type
     : undefined;
-  const reports = await getAdminReports({ status, type, q: query.q });
+  const page = Math.max(1, Number.parseInt(query.page ?? "1", 10) || 1);
+  const { items: reports, totalPages } = await getAdminReports({
+    status,
+    type,
+    q: query.q,
+    page,
+    pageSize: PAGE_SIZE,
+  });
 
   return (
     <div className="space-y-5">
@@ -124,7 +134,7 @@ export default async function AdminReportsPage({
                     </p>
                     <p className="mt-0.5 text-xs text-muted">
                       {report.report_number} ·{" "}
-                      {report.campus_locations?.name ?? "Lokasi tidak diketahui"}
+                      {reportLocationName(report.campus_locations, report.location_other)}
                     </p>
                   </div>
                   <span className="text-xs font-medium text-ink-soft">
@@ -155,6 +165,13 @@ export default async function AdminReportsPage({
           description="Belum ada laporan yang cocok dengan filter ini."
         />
       )}
+
+      <Pagination
+        page={page}
+        totalPages={totalPages}
+        basePath="/admin/laporan"
+        params={{ status, type, q: query.q }}
+      />
     </div>
   );
 }

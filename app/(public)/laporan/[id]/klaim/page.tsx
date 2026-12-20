@@ -9,7 +9,7 @@ import { ClaimForm } from "@/components/reports/claim-form";
 import { requireUser } from "@/lib/auth";
 import { getReportById } from "@/lib/data/reports";
 import { publicPhotoUrl } from "@/lib/supabase/storage";
-import { formatDate } from "@/lib/utils";
+import { formatDate, reportLocationName } from "@/lib/utils";
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -103,7 +103,7 @@ export default async function ClaimPage({ params }: PageProps) {
               <span className="flex items-center gap-1">
                 <MapPin className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-accent shrink-0" />
                 <span className="truncate max-w-[120px] sm:max-w-[180px]">
-                  {report.campus_locations?.name ?? "Lokasi tidak diketahui"}
+                  {reportLocationName(report.campus_locations, report.location_other)}
                 </span>
               </span>
               <span className="hidden sm:inline">•</span>

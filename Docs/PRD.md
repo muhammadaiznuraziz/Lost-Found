@@ -1,6 +1,6 @@
 # PRODUCT REQUIREMENTS DOCUMENT (PRD)
 
-## Lost&Found — Campus Lost & Found Platform
+## UMCheck — Platform Barang Hilang & Temuan Kampus
 
 **Versi:** 1.0  
 **Kategori:** Web Application  
@@ -14,13 +14,23 @@
 
 ## 1.1. Deskripsi Produk
 
-Lost&Found adalah platform berbasis web yang dirancang untuk membantu civitas akademika menemukan kembali barang yang hilang dan melaporkan barang yang ditemukan di lingkungan kampus.
+UMCheck adalah platform berbasis web yang dirancang untuk membantu civitas akademika menemukan kembali barang yang hilang dan melaporkan barang yang ditemukan di lingkungan kampus.
 
 Website ini menyediakan sistem pelaporan terpusat sehingga informasi mengenai barang hilang dan barang temuan tidak lagi tersebar di grup WhatsApp, media sosial, atau pengumuman yang sulit dilacak.
 
 Pengguna dapat mencari barang berdasarkan nama, kategori, tanggal, dan lokasi umum. Jika menemukan barang yang diduga miliknya, pengguna dapat mengajukan klaim kepemilikan melalui sistem yang dikelola administrator.
 
 Administrator bertugas memverifikasi laporan, memeriksa klaim, dan memperbarui status barang hingga proses pengembalian selesai.
+
+### Filosofi Nama UMCheck
+
+UMCheck merupakan nama yang berasal dari gabungan kata "UM" yang merepresentasikan Universitas Muhammadiyah Cirebon dan "Check" yang berarti memeriksa atau memastikan. Nama ini dipilih karena mencerminkan fungsi utama platform sebagai media informasi dan pelaporan barang hilang dan ditemukan di lingkungan kampus UMC.
+
+Lebih dari sekadar platform pencarian barang, UMCheck dibangun dengan semangat kepedulian, kepercayaan, dan hubungan antarsesama mahasiswa. Platform ini menjadi penghubung antara seseorang yang kehilangan barang dengan seseorang yang menemukannya.
+
+Filosofi tersebut diperkuat melalui tagline **"Setiap Barang Pantas Pulang."** Kalimat ini memiliki makna bahwa setiap barang memiliki pemilik dan nilai tersendiri. Oleh karena itu, setiap upaya untuk menemukan dan mengembalikan barang merupakan bentuk kepedulian terhadap sesama.
+
+Melalui UMCheck, diharapkan tercipta lingkungan kampus yang lebih peduli, bertanggung jawab, dan saling membantu.
 
 ## 1.2. Problem Statement
 
@@ -33,7 +43,7 @@ Saat ini, informasi barang hilang di lingkungan kampus dapat tersebar di berbaga
 5. Pemilik barang berisiko kehilangan kesempatan menemukan barangnya karena tidak mengetahui adanya laporan barang temuan.
 6. Informasi kontak dan ciri barang berpotensi tersebar tanpa kontrol yang memadai.
 
-Lost&Found bertujuan menyediakan satu platform yang lebih terstruktur, mudah digunakan, dan memperhatikan keamanan informasi.
+UMCheck bertujuan menyediakan satu platform yang lebih terstruktur, mudah digunakan, dan memperhatikan keamanan informasi.
 
 ## 1.3. Product Vision
 
@@ -41,7 +51,7 @@ Menjadi platform pencarian dan pelaporan barang hilang di lingkungan kampus yang
 
 ## 1.4. Unique Value Proposition
 
-Lost&Found menggabungkan tiga proses utama dalam satu platform:
+UMCheck menggabungkan tiga proses utama dalam satu platform:
 
 - **Report:** Melaporkan barang hilang atau ditemukan.
 - **Discover:** Mencari dan menemukan laporan barang yang relevan.
@@ -187,7 +197,7 @@ Admin wajib memberikan alasan ketika menolak laporan atau klaim.
 ## 5.1. Struktur Halaman Publik
 
 ```text
-Lost&Found
+UMCheck
 │
 ├── Beranda
 │
@@ -1241,7 +1251,7 @@ Hasil akhir proyek meliputi:
 
 # 18. FINAL PRODUCT DEFINITION
 
-Lost&Found adalah website responsif untuk membantu mahasiswa melaporkan, mencari, mengklaim, dan mengembalikan barang yang hilang di lingkungan kampus.
+UMCheck adalah website responsif untuk membantu mahasiswa melaporkan, mencari, mengklaim, dan mengembalikan barang yang hilang di lingkungan kampus.
 
 Produk berfokus pada pengalaman pengguna yang sederhana, pencarian informasi yang efektif, verifikasi kepemilikan, perlindungan privasi, dan pengelolaan laporan yang terstruktur.
 
@@ -1251,4 +1261,4 @@ Keberhasilan produk dinilai bukan hanya dari jumlah fitur, tetapi juga dari kema
 
 _Find the item. Verify the owner. Return it safely._
 
-**Lost&Found — Every item deserves a way home.**
+**UMCheck — Every item deserves a way home.**

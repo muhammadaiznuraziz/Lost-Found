@@ -12,6 +12,7 @@ import {
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { StatCard } from "@/components/dashboard/stat-card";
+import { StaggerGroup, StaggerItem } from "@/components/motion/reveal";
 import { StatusBadge } from "@/components/ui/status-badge";
 import {
   getAdminClaims,
@@ -26,14 +27,16 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminOverviewPage() {
-  const [stats, pendingReports, pendingClaims, flags] = await Promise.all([
+  const [stats, pendingReports, pendingClaims, openFlags] = await Promise.all([
     getAdminStats(),
-    getAdminReports({ status: "PENDING" }),
-    getAdminClaims({ status: "PENDING" }),
-    getAdminFlags(),
+    getAdminReports({ status: "PENDING", pageSize: 5 }),
+    getAdminClaims({ status: "PENDING", pageSize: 5 }),
+    getAdminFlags({ status: "OPEN", pageSize: 5 }),
   ]);
 
-  const openFlags = flags.filter((item) => item.flag.flag_status === "OPEN");
+  const pendingReportItems = pendingReports.items;
+  const pendingClaimItems = pendingClaims.items;
+  const openFlagItems = openFlags.items;
 
   return (
     <div className="space-y-6">
@@ -43,47 +46,59 @@ export default async function AdminOverviewPage() {
         description="Pantau antrian verifikasi laporan, klaim, dan penyerahan barang."
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        <StatCard
-          label="Total laporan"
-          value={stats.totalReports}
-          icon={FileText}
-          hint="Seluruh laporan di sistem"
-        />
-        <StatCard
-          label="Menunggu verifikasi"
-          value={stats.pendingReports}
-          icon={Clock}
-          tone="accent"
-          hint="Laporan baru atau perlu perbaikan"
-        />
-        <StatCard
-          label="Barang temuan aktif"
-          value={stats.activeFound}
-          icon={PackageOpen}
-          hint="Tayang dan dapat diklaim"
-        />
-        <StatCard
-          label="Klaim diproses"
-          value={stats.pendingClaims}
-          icon={KeyRound}
-          tone="info"
-          hint="Menunggu atau sedang diperiksa"
-        />
-        <StatCard
-          label="Penyerahan selesai"
-          value={stats.completedHandovers}
-          icon={Handshake}
-          hint="Barang sudah kembali ke pemilik"
-        />
-        <StatCard
-          label="Flag terbuka"
-          value={stats.openFlags}
-          icon={Flag}
-          tone="danger"
-          hint="Laporan yang dilaporkan mencurigakan"
-        />
-      </div>
+      <StaggerGroup className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <StaggerItem>
+          <StatCard
+            label="Total laporan"
+            value={stats.totalReports}
+            icon={FileText}
+            hint="Seluruh laporan di sistem"
+          />
+        </StaggerItem>
+        <StaggerItem>
+          <StatCard
+            label="Menunggu verifikasi"
+            value={stats.pendingReports}
+            icon={Clock}
+            tone="accent"
+            hint="Laporan baru atau perlu perbaikan"
+          />
+        </StaggerItem>
+        <StaggerItem>
+          <StatCard
+            label="Barang temuan aktif"
+            value={stats.activeFound}
+            icon={PackageOpen}
+            hint="Tayang dan dapat diklaim"
+          />
+        </StaggerItem>
+        <StaggerItem>
+          <StatCard
+            label="Klaim diproses"
+            value={stats.pendingClaims}
+            icon={KeyRound}
+            tone="info"
+            hint="Menunggu atau sedang diperiksa"
+          />
+        </StaggerItem>
+        <StaggerItem>
+          <StatCard
+            label="Penyerahan selesai"
+            value={stats.completedHandovers}
+            icon={Handshake}
+            hint="Barang sudah kembali ke pemilik"
+          />
+        </StaggerItem>
+        <StaggerItem>
+          <StatCard
+            label="Flag terbuka"
+            value={stats.openFlags}
+            icon={Flag}
+            tone="danger"
+            hint="Laporan yang dilaporkan mencurigakan"
+          />
+        </StaggerItem>
+      </StaggerGroup>
 
       <div className="grid gap-5 lg:grid-cols-2">
         <section className="rounded-[var(--radius-card)] border border-line bg-surface shadow-[var(--shadow-card)]">
@@ -98,10 +113,10 @@ export default async function AdminOverviewPage() {
               Semua
             </Link>
           </div>
-          {pendingReports.length > 0 ? (
-            <ul className="divide-y divide-line">
-              {pendingReports.slice(0, 5).map((report) => (
-                <li key={report.id}>
+          {pendingReportItems.length > 0 ? (
+            <StaggerGroup as="ul" className="divide-y divide-line" stagger={0.045}>
+              {pendingReportItems.map((report) => (
+                <StaggerItem as="li" key={report.id}>
                   <Link
                     href={`/admin/laporan/${report.id}`}
                     className="flex items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-surface-2"
@@ -120,9 +135,9 @@ export default async function AdminOverviewPage() {
                       status={report.report_status}
                     />
                   </Link>
-                </li>
+                </StaggerItem>
               ))}
-            </ul>
+            </StaggerGroup>
           ) : (
             <p className="px-5 py-10 text-center text-sm text-muted">
               Tidak ada laporan menunggu verifikasi.
@@ -142,10 +157,10 @@ export default async function AdminOverviewPage() {
               Semua
             </Link>
           </div>
-          {pendingClaims.length > 0 ? (
-            <ul className="divide-y divide-line">
-              {pendingClaims.slice(0, 5).map(({ claim, report, claimant }) => (
-                <li key={claim.id}>
+          {pendingClaimItems.length > 0 ? (
+            <StaggerGroup as="ul" className="divide-y divide-line" stagger={0.045}>
+              {pendingClaimItems.map(({ claim, report, claimant }) => (
+                <StaggerItem as="li" key={claim.id}>
                   <Link
                     href={`/admin/klaim/${claim.id}`}
                     className="flex items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-surface-2"
@@ -161,9 +176,9 @@ export default async function AdminOverviewPage() {
                     </div>
                     <StatusBadge kind="claim" status={claim.claim_status} />
                   </Link>
-                </li>
+                </StaggerItem>
               ))}
-            </ul>
+            </StaggerGroup>
           ) : (
             <p className="px-5 py-10 text-center text-sm text-muted">
               Tidak ada klaim menunggu verifikasi.
@@ -185,10 +200,11 @@ export default async function AdminOverviewPage() {
             <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
         </div>
-        {openFlags.length > 0 ? (
-          <ul className="divide-y divide-line">
-            {openFlags.slice(0, 5).map(({ flag, report, reporter }) => (
-              <li
+        {openFlagItems.length > 0 ? (
+          <StaggerGroup as="ul" className="divide-y divide-line" stagger={0.045}>
+            {openFlagItems.map(({ flag, report, reporter }) => (
+              <StaggerItem
+                as="li"
                 key={flag.id}
                 className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5"
               >
@@ -204,9 +220,9 @@ export default async function AdminOverviewPage() {
                   {reporter?.full_name ?? "Pengguna"} ·{" "}
                   {formatRelative(flag.created_at)}
                 </p>
-              </li>
+              </StaggerItem>
             ))}
-          </ul>
+          </StaggerGroup>
         ) : (
           <div className="px-5 py-8">
             <EmptyState

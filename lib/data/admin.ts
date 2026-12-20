@@ -22,6 +22,45 @@ import type {
   ReportWithRelations,
 } from "@/types";
 
+export interface Paginated<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
+
+const DEFAULT_PAGE_SIZE = 20;
+const MAX_PAGE_SIZE = 100;
+
+function normalizePage(page?: number, pageSize?: number) {
+  const safeSize = Math.min(
+    Math.max(1, Math.floor(pageSize ?? DEFAULT_PAGE_SIZE)),
+    MAX_PAGE_SIZE,
+  );
+  const safePage = Math.max(1, Math.floor(page ?? 1));
+  return { page: safePage, pageSize: safeSize };
+}
+
+function paginate<T>(
+  items: T[],
+  total: number,
+  page: number,
+  pageSize: number,
+): Paginated<T> {
+  return {
+    items,
+    total,
+    page,
+    pageSize,
+    totalPages: Math.max(1, Math.ceil(total / pageSize)),
+  };
+}
+
+function escapeSearchTerm(value: string) {
+  return value.replace(/[%,()"'\\]/g, " ").replace(/\s+/g, " ").trim();
+}
+
 export async function getAdminStats() {
   const fallback = {
     totalReports: 0,
@@ -72,23 +111,29 @@ export async function getAdminStats() {
   };
 }
 
-export async function getAdminReports(filters: {
-  status?: string;
-  type?: string;
-  q?: string;
-} = {}) {
-  if (!isSupabaseConfigured) return [];
+export async function getAdminReports(
+  filters: {
+    status?: string;
+    type?: string;
+    q?: string;
+    page?: number;
+    pageSize?: number;
+  } = {},
+): Promise<Paginated<ReportWithRelations>> {
+  const { page, pageSize } = normalizePage(filters.page, filters.pageSize);
+  const empty = paginate<ReportWithRelations>([], 0, page, pageSize);
+  if (!isSupabaseConfigured) return empty;
 
   const supabase = await createClient();
   let request = supabase
     .from("item_reports")
-    .select(REPORT_COLUMNS)
+    .select(REPORT_COLUMNS, { count: "exact" })
     .order("created_at", { ascending: false });
 
   if (filters.status) request = request.eq("report_status", filters.status);
   if (filters.type) request = request.eq("report_type", filters.type);
   if (filters.q) {
-    const term = filters.q.replace(/[%,()"'\\]/g, " ").trim();
+    const term = escapeSearchTerm(filters.q);
     if (term) {
       request = request.or(
         `item_name.ilike.%${term}%,report_number.ilike.%${term}%`,
@@ -96,8 +141,16 @@ export async function getAdminReports(filters: {
     }
   }
 
-  const { data } = await request.limit(200);
-  return hydrateReports((data as unknown as ItemReport[] | null) ?? []);
+  const from = (page - 1) * pageSize;
+  const { data, count, error } = await request.range(from, from + pageSize - 1);
+  if (error || !data) return empty;
+
+  const items = await hydrateReports(data as unknown as ItemReport[], {
+    supabase,
+    includePhotos: false,
+  });
+
+  return paginate(items, count ?? 0, page, pageSize);
 }
 
 export interface AdminClaimItem {
@@ -106,51 +159,80 @@ export interface AdminClaimItem {
   claimant: Pick<Profile, "id" | "full_name"> | null;
 }
 
-export async function getAdminClaims(filters: {
-  status?: string;
-  q?: string;
-} = {}): Promise<AdminClaimItem[]> {
-  if (!isSupabaseConfigured) return [];
+export async function getAdminClaims(
+  filters: {
+    status?: string;
+    q?: string;
+    page?: number;
+    pageSize?: number;
+  } = {},
+): Promise<Paginated<AdminClaimItem>> {
+  const { page, pageSize } = normalizePage(filters.page, filters.pageSize);
+  const empty = paginate<AdminClaimItem>([], 0, page, pageSize);
+  if (!isSupabaseConfigured) return empty;
 
   const supabase = await createClient();
   let request = supabase
     .from("claims")
-    .select(CLAIM_COLUMNS)
+    .select(CLAIM_COLUMNS, { count: "exact" })
     .order("created_at", { ascending: false });
 
   if (filters.status) request = request.eq("claim_status", filters.status);
+
   if (filters.q) {
-    const term = filters.q.replace(/[%,()"'\\]/g, " ").trim();
-    if (term) request = request.ilike("claim_number", `%${term}%`);
+    const term = escapeSearchTerm(filters.q);
+    if (term) {
+      // Cari berdasarkan nomor klaim atau nama pengklaim.
+      const { data: matchingProfiles } = await supabase
+        .from("public_profiles")
+        .select("id")
+        .ilike("full_name", `%${term}%`)
+        .limit(50);
+      const profileIds = (
+        (matchingProfiles as { id: string }[] | null) ?? []
+      ).map((profile) => profile.id);
+
+      request = request.or(
+        profileIds.length > 0
+          ? `claim_number.ilike.%${term}%,claimant_id.in.(${profileIds.join(",")})`
+          : `claim_number.ilike.%${term}%`,
+      );
+    }
   }
 
-  const { data } = await request.limit(200);
+  const from = (page - 1) * pageSize;
+  const { data, count, error } = await request.range(from, from + pageSize - 1);
+  if (error || !data) return empty;
+
   const claims = (data as unknown as Claim[] | null) ?? [];
 
-  const reports = await getReportsByIds([
-    ...new Set(claims.map((claim) => claim.item_report_id)),
-  ]);
-  const reportMap = new Map(reports.map((report) => [report.id, report]));
-
-  const claimantIds = [...new Set(claims.map((claim) => claim.claimant_id))];
-  const { data: profiles } =
-    claimantIds.length > 0
-      ? await supabase
+  const [reports, profilesResult] = await Promise.all([
+    getReportsByIds(
+      [...new Set(claims.map((claim) => claim.item_report_id))],
+      { supabase, includePhotos: false },
+    ),
+    claims.length > 0
+      ? supabase
           .from("public_profiles")
           .select("id, full_name")
-          .in("id", claimantIds)
-      : { data: [] };
+          .in("id", [...new Set(claims.map((claim) => claim.claimant_id))])
+      : Promise.resolve({ data: [] }),
+  ]);
+
+  const reportMap = new Map(reports.map((report) => [report.id, report]));
   const profileMap = new Map(
-    ((profiles as { id: string; full_name: string }[] | null) ?? []).map(
-      (profile) => [profile.id, profile],
-    ),
+    (
+      (profilesResult.data as { id: string; full_name: string }[] | null) ?? []
+    ).map((profile) => [profile.id, profile]),
   );
 
-  return claims.map((claim) => ({
+  const items = claims.map((claim) => ({
     claim,
     report: reportMap.get(claim.item_report_id) ?? null,
     claimant: profileMap.get(claim.claimant_id) ?? null,
   }));
+
+  return paginate(items, count ?? 0, page, pageSize);
 }
 
 export async function getAdminClaimDetail(
@@ -187,22 +269,34 @@ export interface AdminHandoverItem {
   claimant: Pick<Profile, "id" | "full_name"> | null;
 }
 
-export async function getAdminHandovers(filters: {
-  status?: string;
-} = {}): Promise<AdminHandoverItem[]> {
-  if (!isSupabaseConfigured) return [];
+export async function getAdminHandovers(
+  filters: {
+    status?: string;
+    page?: number;
+    pageSize?: number;
+  } = {},
+): Promise<Paginated<AdminHandoverItem>> {
+  const { page, pageSize } = normalizePage(filters.page, filters.pageSize);
+  const empty = paginate<AdminHandoverItem>([], 0, page, pageSize);
+  if (!isSupabaseConfigured) return empty;
 
   const supabase = await createClient();
   let request = supabase
     .from("handovers")
-    .select("*")
+    .select(
+      "id, item_report_id, claim_id, handled_by, handover_location, handover_status, scheduled_at, completed_at, confirmation_notes, received_by, created_at",
+      { count: "exact" },
+    )
     .order("created_at", { ascending: false });
 
   if (filters.status) {
     request = request.eq("handover_status", filters.status);
   }
 
-  const { data } = await request.limit(200);
+  const from = (page - 1) * pageSize;
+  const { data, count, error } = await request.range(from, from + pageSize - 1);
+  if (error || !data) return empty;
+
   const handovers = (data as Handover[] | null) ?? [];
 
   const reportIds = [...new Set(handovers.map((item) => item.item_report_id))];
@@ -215,7 +309,7 @@ export async function getAdminHandovers(filters: {
   ];
 
   const [reports, claimsResult] = await Promise.all([
-    getReportsByIds(reportIds),
+    getReportsByIds(reportIds, { supabase, includePhotos: false }),
     claimIds.length > 0
       ? supabase
           .from("claims")
@@ -245,7 +339,7 @@ export async function getAdminHandovers(filters: {
     ),
   );
 
-  return handovers.map((handover) => {
+  const items = handovers.map((handover) => {
     const claim = handover.claim_id
       ? (claimMap.get(handover.claim_id) ?? null)
       : null;
@@ -256,18 +350,31 @@ export async function getAdminHandovers(filters: {
       claimant: claim ? (profileMap.get(claim.claimant_id) ?? null) : null,
     };
   });
+
+  return paginate(items, count ?? 0, page, pageSize);
 }
 
-export async function getAllProfiles() {
-  if (!isSupabaseConfigured) return [];
+export async function getAllProfiles(
+  options: { page?: number; pageSize?: number } = {},
+): Promise<Paginated<Profile>> {
+  const { page, pageSize } = normalizePage(options.page, options.pageSize);
+  const empty = paginate<Profile>([], 0, page, pageSize);
+  if (!isSupabaseConfigured) return empty;
 
   const supabase = await createClient();
-  const { data } = await supabase
+  const from = (page - 1) * pageSize;
+  const { data, count, error } = await supabase
     .from("profiles")
-    .select("*")
-    .order("created_at", { ascending: false });
+    .select(
+      "id, full_name, email, student_id, role, avatar_url, created_at, updated_at",
+      { count: "exact" },
+    )
+    .order("created_at", { ascending: false })
+    .range(from, from + pageSize - 1);
 
-  return (data as Profile[] | null) ?? [];
+  if (error || !data) return empty;
+
+  return paginate((data as Profile[] | null) ?? [], count ?? 0, page, pageSize);
 }
 
 export interface AdminFlagItem {
@@ -276,15 +383,31 @@ export interface AdminFlagItem {
   reporter: Pick<Profile, "id" | "full_name"> | null;
 }
 
-export async function getAdminFlags(): Promise<AdminFlagItem[]> {
-  if (!isSupabaseConfigured) return [];
+export async function getAdminFlags(
+  filters: {
+    status?: string;
+    page?: number;
+    pageSize?: number;
+  } = {},
+): Promise<Paginated<AdminFlagItem>> {
+  const { page, pageSize } = normalizePage(filters.page, filters.pageSize);
+  const empty = paginate<AdminFlagItem>([], 0, page, pageSize);
+  if (!isSupabaseConfigured) return empty;
 
   const supabase = await createClient();
-  const { data } = await supabase
+  let request = supabase
     .from("report_flags")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(200);
+    .select(
+      "id, report_id, reporter_id, reason, flag_status, reviewed_by, reviewed_at, created_at",
+      { count: "exact" },
+    )
+    .order("created_at", { ascending: false });
+
+  if (filters.status) request = request.eq("flag_status", filters.status);
+
+  const from = (page - 1) * pageSize;
+  const { data, count, error } = await request.range(from, from + pageSize - 1);
+  if (error || !data) return empty;
 
   const flags = (data as ReportFlag[] | null) ?? [];
   const reportIds = [...new Set(flags.map((flag) => flag.report_id))];
@@ -318,11 +441,13 @@ export async function getAdminFlags(): Promise<AdminFlagItem[]> {
     ).map((profile) => [profile.id, profile]),
   );
 
-  return flags.map((flag) => ({
+  const items = flags.map((flag) => ({
     flag,
     report: reportMap.get(flag.report_id) ?? null,
     reporter: profileMap.get(flag.reporter_id) ?? null,
   }));
+
+  return paginate(items, count ?? 0, page, pageSize);
 }
 
 export async function getReportFlags(reportId: string) {
@@ -333,7 +458,8 @@ export async function getReportFlags(reportId: string) {
     .from("report_flags")
     .select("*")
     .eq("report_id", reportId)
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    .limit(50);
 
   return (data as ReportFlag[] | null) ?? [];
 }
@@ -347,11 +473,13 @@ export async function getAdminAuditLogs(limit = 100): Promise<AdminAuditItem[]> 
   if (!isSupabaseConfigured) return [];
 
   const supabase = await createClient();
+  const safeLimit = Math.min(Math.max(1, limit), 200);
+  // Jangan ambil kolom jsonb old_value/new_value yang besar & tidak dipakai UI.
   const { data } = await supabase
     .from("audit_logs")
-    .select("*")
+    .select("id, actor_id, entity_type, entity_id, action, reason, created_at")
     .order("created_at", { ascending: false })
-    .limit(limit);
+    .limit(safeLimit);
 
   const logs = (data as AuditLog[] | null) ?? [];
   const actorIds = [

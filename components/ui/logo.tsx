@@ -16,13 +16,13 @@ export function Logo({
         "inline-flex items-center justify-center transition-opacity hover:opacity-90 focus-visible:outline-none",
         className,
       )}
-      aria-label="Lost & Found - Ke Beranda"
+      aria-label="UMCheck - Ke Beranda"
     >
       <Image
         src="/logo.svg"
-        alt="Lost & Found Logo"
-        width={110}
-        height={36}
+        alt="UMCheck Logo"
+        width={2045}
+        height={1146}
         priority
         className="h-7 w-auto object-contain"
       />

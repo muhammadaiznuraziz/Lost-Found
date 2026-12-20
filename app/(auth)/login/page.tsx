@@ -4,8 +4,8 @@ import { KeyRound } from "lucide-react";
 import { LoginForm } from "@/components/auth/login-form";
 
 export const metadata: Metadata = {
-  title: "Masuk | Lost&Found UMC",
-  description: "Masuk ke akun Lost&Found Universitas Muhammadiyah Cirebon.",
+  title: "Masuk",
+  description: "Masuk ke akun UMCheck Universitas Muhammadiyah Cirebon.",
 };
 
 export default async function LoginPage({
